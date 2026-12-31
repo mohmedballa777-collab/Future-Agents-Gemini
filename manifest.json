@@ -7,12 +7,5 @@
   "dir": "rtl",
   "lang": "ar",
   "background_color": "#eef3fc",
-  "theme_color": "#1d4ed8",
-  "icons": [
-    {
-      "src": "./icons/logo.webp",
-      "sizes": "256x256",
-      "type": "image/webp"
-    }
-  ]
+  "theme_color": "#1d4ed8"
 }
