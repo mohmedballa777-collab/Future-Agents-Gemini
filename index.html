@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>فريق وكلاء المستقبل – منظومة المستقبل</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef3fc;
+      --bg-grad-a: rgba(37, 99, 235, 0.14);
+      --bg-grad-b: rgba(6, 182, 212, 0.12);
+      --surface: #ffffff;
+      --surface-soft: #f5f8ff;
+      --surface-glass: rgba(255, 255, 255, 0.82);
+      --border: #d7e2f5;
+      --text: #0f172a;
+      --text-muted: #52627a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #06b6d4;
+      --accent-soft: #e0edff;
+      --header-bg: linear-gradient(135deg, #0f2454 0%, #1d4ed8 55%, #0891b2 100%);
+      --header-text: #ffffff;
+      --badge-bg: #dbeafe;
+      --badge-text: #1e40af;
+      --glow: rgba(37, 99, 235, 0.28);
+      --icon-aura: radial-gradient(circle, rgba(59, 130, 246, 0.26) 0%, rgba(6, 182, 212, 0.08) 55%, transparent 72%);
+      --icon-filter: hue-rotate(0deg) saturate(1.08) brightness(1.02);
+      --card-shadow: 0 12px 30px -16px rgba(15, 36, 84, 0.22);
+      --card-shadow-hover: 0 22px 42px -18px rgba(37, 99, 235, 0.36);
+      --footer-bg: rgba(255, 255, 255, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', 'Noto Sans Arabic', 'Segoe UI', 'Tahoma', Arial, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--bg-grad-a) 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, var(--bg-grad-b) 0%, transparent 44%);
+      background-attachment: fixed;
+      transition: background-color 0.35s ease, color 0.25s ease;
+    }
+
+    .app-header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      box-shadow: 0 10px 30px -18px var(--glow);
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .app-surface {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .app-surface-soft {
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .app-muted {
+      color: var(--text-muted);
+    }
+
+    .app-primary-btn {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -10px var(--glow);
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .app-primary-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 12px 24px -10px var(--glow);
+    }
+
+    .app-badge {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .tile-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, background 0.3s ease;
+    }
+
+    .tile-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, var(--accent-soft) 0%, transparent 52%);
+      opacity: 0.45;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .tile-card:hover {
+      transform: translateY(-5px) scale(1.015);
+      border-color: var(--primary);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .tile-card:hover::before {
+      opacity: 0.85;
+    }
+
+    .tile-card:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    .icon-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--icon-aura);
+      border-radius: 9999px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tile-card:hover .icon-stage {
+      transform: translateY(-3px) scale(1.08);
+    }
+
+    .icon-3d {
+      filter: var(--icon-filter) drop-shadow(0 10px 14px var(--glow));
+      transition: filter 0.35s ease, transform 0.28s ease;
+    }
+
+    .logo-3d {
+      filter: var(--icon-filter) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
+      transition: filter 0.35s ease, transform 0.25s ease;
+    }
+
+    .logo-trigger:hover .logo-3d {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .app-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--footer-bg);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      color: var(--text-muted);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .accordion-chevron {
+      transition: transform 0.22s ease;
+    }
+
+    .accordion-item.is-open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+    }
+
+    .accordion-item.is-open .accordion-body {
+      display: block;
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    .theme-strip {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .theme-strip:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .theme-strip.is-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    .app-input {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .app-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    .header-icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, transform 0.16s ease;
+    }
+
+    .header-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .subtle-fade {
+      animation: fadeUp 0.24s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen antialiased">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-20 left-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4">
+    <div class="app-surface w-full max-w-md rounded-2xl border p-6 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-500">
+          <i data-lucide="alert-triangle" class="h-5 w-5"></i>
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-base font-bold">تأكيد الإجراء</h3>
+          <p id="confirm-message" class="app-muted mt-1 text-sm"></p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2">
+        <button id="confirm-cancel-btn" type="button" class="app-input rounded-xl px-4 py-2 text-sm font-semibold hover:opacity-90 transition">إلغاء</button>
+        <button id="confirm-ok-btn" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 transition">تأكيد الحذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Modal (Task / Report) -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4">
+    <div class="app-surface flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-2xl">
+      <div class="app-surface-soft flex items-center justify-between border-b px-5 py-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="app-primary-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+            <i data-lucide="file-text" class="h-5 w-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="detail-modal-title" class="truncate text-base font-bold"></h3>
+            <p id="detail-modal-meta" class="app-muted text-xs mt-0.5"></p>
+          </div>
+        </div>
+        <button id="detail-modal-close" type="button" class="app-muted rounded-lg p-2 hover:bg-black/5 transition" aria-label="إغلاق">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="overflow-y-auto px-5 py-5 text-sm space-y-4 leading-relaxed"></div>
+      <div id="detail-modal-footer" class="app-surface-soft flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3"></div>
+    </div>
+  </div>
+
+  <!-- Notifications Drawer / Popover -->
+  <div id="notif-panel" class="fixed top-20 right-4 z-40 hidden w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border app-surface shadow-2xl">
+    <div class="app-surface-soft flex items-center justify-between border-b px-4 py-3">
+      <div class="flex items-center gap-2">
+        <i data-lucide="bell-ring" class="h-4 w-4" style="color: var(--primary)"></i>
+        <h3 class="text-sm font-bold">الإشعارات</h3>
+      </div>
+      <button id="mark-all-read-btn" type="button" class="text-[11px] font-semibold hover:underline" style="color: var(--primary)">تحديد الكل كمقروء</button>
+    </div>
+    <div id="notif-list" class="max-h-72 overflow-y-auto divide-y" style="border-color: var(--border)"></div>
+  </div>
+
+  <!-- Header: Notifications (Right edge) | Centered Logo + Name | Settings (Left edge) -->
+  <header class="app-header sticky top-0 z-30">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4">
+      <!-- Right Edge: Notifications Icon -->
+      <div class="flex items-center gap-2">
+        <button id="header-notif-btn" type="button" class="header-icon-btn relative flex h-11 w-11 items-center justify-center rounded-2xl" aria-label="الإشعارات" title="الإشعارات">
+          <i data-lucide="bell" class="h-5 w-5"></i>
+          <span id="notif-dot" class="absolute -top-1 -left-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white shadow">3</span>
+        </button>
+
+      </div>
+
+      <!-- Center: 3D Logo + App Name -->
+      <button id="header-home-logo" type="button" class="logo-trigger flex items-center gap-2.5 sm:gap-3 text-center focus:outline-none">
+        <img src="./icons/logo.webp" alt="شعار فريق وكلاء المستقبل" class="logo-3d h-11 w-11 sm:h-12 sm:w-12 object-contain shrink-0" />
+        <div class="text-right">
+          <h1 class="text-base font-extrabold tracking-tight sm:text-xl leading-tight">فريق وكلاء المستقبل</h1>
+          <p class="text-[10px] sm:text-xs opacity-85 font-medium">غرفة العمليات الذكية</p>
+        </div>
+      </button>
+
+      <!-- Left Edge: Settings Icon -->
+      <div class="flex items-center gap-2">
+        <button id="header-settings-btn" type="button" class="header-icon-btn flex h-11 w-11 items-center justify-center rounded-2xl" aria-label="الإعدادات والثيمات" title="الإعدادات والثيمات">
+          <i data-lucide="settings" class="h-5 w-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto w-full max-w-6xl flex-1 px-3 py-3 pb-24 sm:px-6 sm:py-4 sm:pb-24">
+    <!-- HOME VIEW: 9 Cards (3x3 Grid) -->
+    <section id="view-home" class="app-view subtle-fade flex min-h-[calc(100vh-150px)] flex-col justify-center">
+      <div id="home-cards-grid" class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- SUB-VIEW: Agents Team -->
+    <section id="view-agents" class="app-view hidden subtle-fade space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold">فريق الوكلاء المتخصصين</h2>
+          <p class="app-muted text-sm">الوكلاء الـ 8 النشطون في منظومة المستقبل.</p>
+        </div>
+        <span class="app-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span id="agents-active-count">8</span> وكلاء نشطين
+        </span>
+      </div>
+      <div id="agents-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
+    </section>
+
+    <!-- SUB-VIEW: Tasks -->
+    <section id="view-tasks" class="app-view hidden subtle-fade space-y-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold">إدارة المهام</h2>
+          <p class="app-muted text-sm">استعراض وتصفية وحذف المهام المسجلة.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:flex-initial">
+            <i data-lucide="search" class="app-muted pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2"></i>
+            <input id="tasks-search" type="text" placeholder="ابحث في المهام..." class="app-input w-full sm:w-56 rounded-xl py-2 pr-9 pl-3 text-sm" />
+          </div>
+          <div class="app-surface-soft flex rounded-xl border p-1 text-xs font-bold">
+            <button data-task-filter="all" class="task-filter-btn rounded-lg px-3 py-1.5 transition">الكل</button>
+            <button data-task-filter="completed" class="task-filter-btn rounded-lg px-3 py-1.5 transition">مكتملة</button>
+            <button data-task-filter="failed" class="task-filter-btn rounded-lg px-3 py-1.5 transition">فاشلة</button>
+          </div>
+        </div>
+      </div>
+      <div id="tasks-list" class="space-y-3"></div>
+    </section>
+
+    <!-- SUB-VIEW: Reports -->
+    <section id="view-reports" class="app-view hidden subtle-fade space-y-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold">التقارير</h2>
+          <p class="app-muted text-sm">معاينة النتائج وتحميلها بصيغة Markdown (<code>.md</code>) أو حذفها مع الإبقاء على المهمة.</p>
+        </div>
+        <div class="app-surface-soft flex w-fit rounded-xl border p-1 text-xs font-bold">
+          <button data-report-filter="all" class="report-filter-btn rounded-lg px-3 py-1.5 transition">الكل</button>
+          <button data-report-filter="completed" class="report-filter-btn rounded-lg px-3 py-1.5 transition">مكتملة</button>
+          <button data-report-filter="failed" class="report-filter-btn rounded-lg px-3 py-1.5 transition">فاشلة</button>
+        </div>
+      </div>
+      <div id="reports-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+    </section>
+
+    <!-- SUB-VIEW: New Task -->
+    <section id="view-new-task" class="app-view hidden subtle-fade">
+      <div class="app-surface mx-auto max-w-2xl rounded-2xl border p-6 shadow-sm sm:p-8">
+        <div class="flex items-center gap-3 border-b pb-4" style="border-color: var(--border)">
+          <img src="./icons/new_task.webp" alt="مهمة جديدة" class="icon-3d h-12 w-12 object-contain" />
+          <div>
+            <h2 class="text-lg font-extrabold">إرسال مهمة جديدة</h2>
+            <p class="app-muted text-xs">تُوجَّه المهمة افتراضياً إلى المدير العام «يامن» لتوزيعها على الوكلاء.</p>
+          </div>
+        </div>
+        <form id="new-task-form" class="mt-6 space-y-4">
+          <div>
+            <label for="task-title-input" class="mb-1.5 block text-sm font-bold">عنوان المهمة</label>
+            <input id="task-title-input" type="text" required placeholder="مثال: مراجعة نموذج ضبط الوثائق لمشروع جديد" class="app-input w-full rounded-xl px-4 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="task-agent-select" class="mb-1.5 block text-sm font-bold">الوكيل المنفّذ</label>
+            <select id="task-agent-select" class="app-input w-full rounded-xl px-4 py-2.5 text-sm"></select>
+          </div>
+          <div>
+            <label for="task-details-input" class="mb-1.5 block text-sm font-bold">تفاصيل المهمة</label>
+            <textarea id="task-details-input" rows="4" required placeholder="اكتب وصفاً واضحاً للمطلوب والمخرجات المتوقعة..." class="app-input w-full rounded-xl px-4 py-2.5 text-sm"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <label class="app-muted inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
+              <input id="task-generate-report-check" type="checkbox" checked class="h-4 w-4 rounded" style="accent-color: var(--primary)" />
+              إضافة تقرير مكتمل تلقائياً للمعاينة والتنزيل
+            </label>
+            <button type="submit" class="app-primary-btn inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold">
+              <i data-lucide="rocket" class="h-4 w-4"></i>
+              إرسال المهمة
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SUB-VIEW: Activity Log -->
+    <section id="view-activity" class="app-view hidden subtle-fade space-y-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold">سجل النشاط</h2>
+          <p class="app-muted text-sm">متابعة الأحداث الزمنية للوكلاء والمهام والتكاملات.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="activity-filter" class="app-input rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="all">جميع الأحداث</option>
+            <option value="manus">أحداث Manus</option>
+            <option value="task">أحداث المهام</option>
+            <option value="error">الأخطاء وفشل الجودة</option>
+          </select>
+          <button id="clear-activity-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-300/60 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-500 hover:bg-rose-500/20 transition">
+            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+            حذف السجل
+          </button>
+        </div>
+      </div>
+      <div class="app-surface overflow-hidden rounded-2xl border shadow-sm">
+        <div id="activity-list" class="divide-y" style="border-color: var(--border)"></div>
+      </div>
+    </section>
+
+    <!-- SUB-VIEW: Integrations -->
+    <section id="view-integrations" class="app-view hidden subtle-fade space-y-6">
+      <div>
+        <h2 class="text-xl font-extrabold">التكاملات الخارجية</h2>
+        <p class="app-muted text-sm">حالة ربط الخدمات الـ 6 بالوكلاء وأحدث قيود سجل التدقيق.</p>
+      </div>
+      <div id="integrations-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+      <div class="app-surface rounded-2xl border p-5 shadow-sm">
+        <div class="flex items-center gap-2 border-b pb-3" style="border-color: var(--border)">
+          <i data-lucide="history" class="h-5 w-5" style="color: var(--primary)"></i>
+          <h3 class="text-sm font-bold">أحدث قيود سجل التدقيق</h3>
+        </div>
+        <div id="audit-list" class="mt-4 space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- SUB-VIEW: Approvals -->
+    <section id="view-approvals" class="app-view hidden subtle-fade space-y-5">
+      <div>
+        <h2 class="text-xl font-extrabold">طلبات الموافقة</h2>
+        <p class="app-muted text-sm">قرارات المالك والعمليات الحساسة المنتظرة للتنفيذ.</p>
+      </div>
+      <div id="approvals-list" class="space-y-3"></div>
+    </section>
+
+    <!-- SUB-VIEW: KPI Dashboard -->
+    <section id="view-kpi" class="app-view hidden subtle-fade space-y-5">
+      <div>
+        <h2 class="text-xl font-extrabold">لوحة المؤشرات والتحليل</h2>
+        <p class="app-muted text-sm">ملخص حي لمؤشرات الأداء ونسبة الإنجاز عبر الفريق.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="app-surface rounded-2xl border p-4 shadow-sm">
+          <p class="app-muted text-xs font-semibold">عدد الوكلاء</p>
+          <p id="kpi-agents" class="mt-1.5 text-3xl font-extrabold" style="color: var(--primary)">8</p>
+        </div>
+        <div class="app-surface rounded-2xl border p-4 shadow-sm">
+          <p class="app-muted text-xs font-semibold">إجمالي المهام</p>
+          <p id="kpi-tasks" class="mt-1.5 text-3xl font-extrabold">26</p>
+        </div>
+        <div class="app-surface rounded-2xl border p-4 shadow-sm">
+          <p class="app-muted text-xs font-semibold">المكتملة</p>
+          <p id="kpi-completed" class="mt-1.5 text-3xl font-extrabold text-emerald-500">4</p>
+          <p id="kpi-rate" class="app-muted text-[11px] mt-0.5">نسبة الإنجاز: 15.4%</p>
+        </div>
+        <div class="app-surface rounded-2xl border p-4 shadow-sm">
+          <p class="app-muted text-xs font-semibold">الفاشلة</p>
+          <p id="kpi-failed" class="mt-1.5 text-3xl font-extrabold text-rose-500">22</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div class="app-surface rounded-2xl border p-5 shadow-sm">
+          <h3 class="mb-3 text-sm font-bold">توزيع حالة المهام</h3>
+          <div class="relative h-64">
+            <canvas id="kpi-doughnut-chart"></canvas>
+          </div>
+        </div>
+        <div class="app-surface rounded-2xl border p-5 shadow-sm">
+          <h3 class="mb-3 text-sm font-bold">حالة التقارير والوكلاء</h3>
+          <div class="relative h-64">
+            <canvas id="kpi-bar-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-VIEW: GM Yamen -->
+    <section id="view-manager" class="app-view hidden subtle-fade space-y-5">
+      <div class="app-surface mx-auto max-w-4xl rounded-3xl border p-6 shadow-sm sm:p-7">
+        <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-right">
+          <div class="icon-stage h-20 w-20 shrink-0 sm:h-24 sm:w-24">
+            <img src="./icons/manager.webp" alt="المدير العام يامن" class="icon-3d h-16 w-16 object-contain sm:h-20 sm:w-20" />
+          </div>
+          <div>
+            <span class="app-badge inline-block rounded-full px-3 py-0.5 text-xs font-bold mb-1.5">المدير العام · نشط</span>
+            <h2 class="text-xl font-extrabold sm:text-2xl">يامن – قائد فريق المستقبل</h2>
+            <p class="app-muted mt-1 text-sm leading-relaxed">
+              قيادة فريق المستقبل، استقبال توجيهات المالك، تحليل المهام وتوزيعها على الوكلاء المتخصصين، ومتابعة النتائج والتقارير.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Interactive Cards inside Yamen -->
+        <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          <button id="gm-card-chat" type="button" class="tile-card flex flex-col items-center justify-center rounded-2xl p-5 text-center focus:outline-none">
+            <div class="app-primary-btn relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl">
+              <i data-lucide="message-square-text" class="h-6 w-6"></i>
+            </div>
+            <h3 class="relative z-10 mt-3 text-base font-extrabold">الشات</h3>
+            <p class="app-muted relative z-10 mt-1 text-xs">تواصل مباشر وتوجيه فوري ليامن</p>
+          </button>
+
+          <button id="gm-card-tasks" type="button" class="tile-card flex flex-col items-center justify-center rounded-2xl p-5 text-center focus:outline-none">
+            <div class="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-500">
+              <i data-lucide="clipboard-list" class="h-6 w-6"></i>
+            </div>
+            <h3 class="relative z-10 mt-3 text-base font-extrabold">المهمات</h3>
+            <p id="gm-tasks-sub" class="app-muted relative z-10 mt-1 text-xs">استعراض وتكليف المهام</p>
+          </button>
+
+          <button id="gm-card-summary" type="button" class="tile-card flex flex-col items-center justify-center rounded-2xl p-5 text-center focus:outline-none">
+            <div class="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-500">
+              <i data-lucide="gauge" class="h-6 w-6"></i>
+            </div>
+            <h3 class="relative z-10 mt-3 text-base font-extrabold">ملخص الأداء</h3>
+            <p class="app-muted relative z-10 mt-1 text-xs">مؤشرات الفريق والتقارير التنفيذية</p>
+          </button>
+        </div>
+
+        <!-- Yamen Live Chat Panel (toggled via بطاقة الشات) -->
+        <div id="gm-chat-panel" class="mt-5 hidden rounded-2xl border app-surface-soft p-4">
+          <div class="flex items-center justify-between border-b pb-2.5 mb-3" style="border-color: var(--border)">
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+              <h4 class="text-sm font-bold">محادثة سريعة مع يامن</h4>
+            </div>
+            <button id="gm-chat-clear-btn" type="button" class="app-muted text-[11px] font-semibold hover:underline">مسح المحادثة</button>
+          </div>
+          <div id="gm-chat-messages" class="max-h-56 space-y-2.5 overflow-y-auto px-1 pb-2 text-xs"></div>
+          <form id="gm-chat-form" class="mt-2 flex items-center gap-2">
+            <input id="gm-chat-input" type="text" placeholder="اكتب توجيهك أو سؤالك ليامن..." class="app-input flex-1 rounded-xl px-3.5 py-2 text-xs" />
+            <button type="submit" class="app-primary-btn inline-flex items-center gap-1 rounded-xl px-4 py-2 text-xs font-bold">
+              <i data-lucide="send" class="h-3.5 w-3.5"></i> إرسال
+            </button>
+          </form>
+        </div>
+
+        <!-- Yamen Summary Panel (toggled via بطاقة ملخص الأداء) -->
+        <div id="gm-summary-panel" class="mt-5 hidden rounded-2xl border app-surface-soft p-4 space-y-3">
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="app-surface rounded-xl border p-3">
+              <p class="app-muted text-[11px]">الوكلاء تحت الإدارة</p>
+              <p class="mt-1 text-xl font-extrabold" style="color: var(--primary)">7</p>
+            </div>
+            <div class="app-surface rounded-xl border p-3">
+              <p class="app-muted text-[11px]">التكاملات النشطة</p>
+              <p class="mt-1 text-xl font-extrabold text-emerald-500">2</p>
+            </div>
+            <div class="app-surface rounded-xl border p-3">
+              <p class="app-muted text-[11px]">موافقات معتمدة</p>
+              <p class="mt-1 text-xl font-extrabold text-amber-500">1</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button id="gm-assign-btn" type="button" class="app-primary-btn inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold">
+              <i data-lucide="plus-circle" class="h-4 w-4"></i> مهمة جديدة ليامن
+            </button>
+            <button id="gm-view-agents-btn" type="button" class="app-input inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold">
+              <i data-lucide="users" class="h-4 w-4"></i> عرض الفريق
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-VIEW: Settings (Collapsible Accordion Strips) -->
+    <section id="view-settings" class="app-view hidden subtle-fade space-y-3.5 max-w-3xl mx-auto">
+      <div class="mb-2">
+        <h2 class="text-xl font-extrabold">الإعدادات</h2>
+        <p class="app-muted text-sm">اضغط على أي شريط لفتحه أو طيه.</p>
+      </div>
+
+      <!-- Strip 1: Theme Strips -->
+      <div class="accordion-item is-open app-surface overflow-hidden rounded-2xl border shadow-sm">
+        <button type="button" class="accordion-toggle flex w-full items-center justify-between gap-3 px-5 py-4 text-right hover:bg-black/5 transition">
+          <div class="flex items-center gap-3">
+            <div class="app-badge flex h-10 w-10 items-center justify-center rounded-xl">
+              <i data-lucide="palette" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold">الثيمات والمظهر</h3>
+              <p class="app-muted text-[11px]">10 ثيمات تفاعلية مع الأيقونات ثلاثية الأبعاد</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="current-theme-label" class="app-badge hidden sm:inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold">الياقوت الأزرق</span>
+            <i data-lucide="chevron-down" class="accordion-chevron app-muted h-5 w-5"></i>
+          </div>
+        </button>
+        <div class="accordion-body border-t px-5 py-4" style="border-color: var(--border)">
+          <div id="theme-strips-container" class="grid grid-cols-1 gap-2.5 md:grid-cols-2"></div>
+        </div>
+      </div>
+
+      <!-- Strip 2: Communication Center (مركز الاتصال) -->
+      <div class="accordion-item app-surface overflow-hidden rounded-2xl border shadow-sm">
+        <button type="button" class="accordion-toggle flex w-full items-center justify-between gap-3 px-5 py-4 text-right hover:bg-black/5 transition">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500">
+              <i data-lucide="radio" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold">مركز الاتصال</h3>
+              <p class="app-muted text-[11px]">الربط المباشر مع منظومة المستقبل وإشعارات المالك</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="conn-badge" class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-500">مربوط</span>
+            <i data-lucide="chevron-down" class="accordion-chevron app-muted h-5 w-5"></i>
+          </div>
+        </button>
+        <div class="accordion-body border-t px-5 py-4 space-y-3" style="border-color: var(--border)">
+          <div class="app-surface-soft rounded-xl border p-3.5 text-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="app-muted font-semibold">معرّف التطبيق (App ID):</span>
+              <code class="font-bold" dir="ltr">app-1798493881605</code>
+            </div>
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <span class="app-muted font-semibold">خادم الإشعارات (API):</span>
+              <code class="truncate font-bold text-[11px]" dir="ltr">https://future-owner-api2.mohmedballa777.workers.dev</code>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="app-muted font-semibold">حالة الاتصال الفعلي:</span>
+              <span id="conn-live-status" class="font-bold text-amber-500">جاهز للاختبار</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="test-future-conn-btn" type="button" class="app-primary-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold">
+              <i data-lucide="wifi" class="h-4 w-4"></i> فحص الاتصال بمنظومة المستقبل
+            </button>
+            <button id="copy-conn-info-btn" type="button" class="app-input inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold">
+              <i data-lucide="copy" class="h-4 w-4"></i> نسخ المعرّف
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strip 3: Session Settings -->
+      <div class="accordion-item app-surface overflow-hidden rounded-2xl border shadow-sm">
+        <button type="button" class="accordion-toggle flex w-full items-center justify-between gap-3 px-5 py-4 text-right hover:bg-black/5 transition">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-500">
+              <i data-lucide="door-open" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold">إعدادات الجلسة والبيانات</h3>
+              <p class="app-muted text-[11px]">الدخول المباشر مفعّل بدون مفتاح دخول</p>
+            </div>
+          </div>
+          <i data-lucide="chevron-down" class="accordion-chevron app-muted h-5 w-5"></i>
+        </button>
+        <div class="accordion-body border-t px-5 py-4 space-y-3" style="border-color: var(--border)">
+          <p class="app-muted text-xs leading-relaxed">
+            جميع التعديلات والثيم المختار ومحادثة يامن تُحفظ محلياً في المتصفح.
+          </p>
+          <button id="reset-data-btn" type="button" class="app-input inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold">
+            <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+            استعادة البيانات الافتراضية
+          </button>
+        </div>
+      </div>
+
+      <!-- Strip 4: About App -->
+      <div class="accordion-item app-surface overflow-hidden rounded-2xl border shadow-sm">
+        <button type="button" class="accordion-toggle flex w-full items-center justify-between gap-3 px-5 py-4 text-right hover:bg-black/5 transition">
+          <div class="flex items-center gap-3">
+            <div class="app-badge flex h-10 w-10 items-center justify-center rounded-xl">
+              <i data-lucide="info" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold">عن التطبيق</h3>
+              <p class="app-muted text-[11px]">فريق وكلاء المستقبل – منظومة المستقبل</p>
+            </div>
+          </div>
+          <i data-lucide="chevron-down" class="accordion-chevron app-muted h-5 w-5"></i>
+        </button>
+        <div class="accordion-body border-t px-5 py-4 space-y-3" style="border-color: var(--border)">
+          <p class="app-muted text-xs leading-relaxed">
+            تطبيق <strong>فريق وكلاء المستقبل</strong> — مرتبط بمنظومة المستقبل عبر <code>future-notify.js</code>، يعمل بشبكة 3×3 وأيقونات 3D تفاعلية مع 10 ثيمات.
+          </p>
+          <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+            <span class="app-badge rounded-full px-3 py-1">8 وكلاء</span>
+            <span class="app-badge rounded-full px-3 py-1">9 بطاقات رئيسية</span>
+            <span class="app-badge rounded-full px-3 py-1">10 ثيمات</span>
+            <span class="app-badge rounded-full px-3 py-1">PWA / Android Back</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer py-2.5 text-center">
+    <p class="text-sm font-extrabold tracking-wide" style="color: var(--text)">منظومة المستقبل</p>
+    <p class="app-muted mt-0.5 text-[11px]">Future System · تحديث تلقائي كل 30 ثانية · آخر تحديث: <span id="last-updated-text">12:55 م</span></p>
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'future_ai_team_v2_state';
+      const THEME_KEY = 'future_ai_team_v2_theme';
+
+      const THEMES = [
+        {
+          id: 'sapphire',
+          name: 'الياقوت الأزرق',
+          mode: 'فاتح',
+          swatches: ['#0f2454', '#2563eb', '#06b6d4', '#eef3fc'],
+          vars: {
+            '--bg': '#eef3fc',
+            '--bg-grad-a': 'rgba(37, 99, 235, 0.14)',
+            '--bg-grad-b': 'rgba(6, 182, 212, 0.12)',
+            '--surface': '#ffffff',
+            '--surface-soft': '#f5f8ff',
+            '--surface-glass': 'rgba(255, 255, 255, 0.84)',
+            '--border': '#d7e2f5',
+            '--text': '#0f172a',
+            '--text-muted': '#52627a',
+            '--primary': '#2563eb',
+            '--primary-hover': '#1d4ed8',
+            '--secondary': '#06b6d4',
+            '--accent-soft': '#dbeafe',
+            '--header-bg': 'linear-gradient(135deg, #0f2454 0%, #1d4ed8 55%, #0891b2 100%)',
+            '--badge-bg': '#dbeafe',
+            '--badge-text': '#1e40af',
+            '--glow': 'rgba(37, 99, 235, 0.28)',
+            '--icon-aura': 'radial-gradient(circle, rgba(59, 130, 246, 0.26) 0%, rgba(6, 182, 212, 0.08) 56%, transparent 72%)',
+            '--icon-filter': 'hue-rotate(0deg) saturate(1.08) brightness(1.02)',
+            '--footer-bg': 'rgba(255, 255, 255, 0.72)'
+          }
+        },
+        {
+          id: 'nebula',
+          name: 'السديم البنفسجي',
+          mode: 'فاتح',
+          swatches: ['#3b0764', '#7c3aed', '#ec4899', '#f5f3ff'],
+          vars: {
+            '--bg': '#f5f3ff',
+            '--bg-grad-a': 'rgba(124, 58, 237, 0.16)',
+            '--bg-grad-b': 'rgba(236, 72, 153, 0.11)',
+            '--surface': '#ffffff',
+            '--surface-soft': '#faf8ff',
+            '--surface-glass': 'rgba(255, 255, 255, 0.84)',
+            '--border': '#e4dcf9',
+            '--text': '#1e1b4b',
+            '--text-muted': '#5b537d',
+            '--primary': '#7c3aed',
+            '--primary-hover': '#6d28d9',
+            '--secondary': '#ec4899',
+            '--accent-soft': '#ede9fe',
+            '--header-bg': 'linear-gradient(135deg, #2e1065 0%, #7c3aed 55%, #db2777 100%)',
+            '--badge-bg': '#ede9fe',
+            '--badge-text': '#5b21b6',
+            '--glow': 'rgba(124, 58, 237, 0.3)',
+            '--icon-aura': 'radial-gradient(circle, rgba(167, 139, 250, 0.3) 0%, rgba(236, 72, 153, 0.1) 56%, transparent 72%)',
+            '--icon-filter': 'hue-rotate(38deg) saturate(1.16) brightness(1.03)',
+            '--footer-bg': 'rgba(255, 255, 255, 0.74)'
+          }
+        },
+        {
+          id: 'ocean',
+          name: 'المحيط السيبراني',
+          mode: 'فاتح',
+          swatches: ['#083344', '#0891b2', '#14b8a6', '#ecfeff'],
+          vars: {
+            '--bg': '#ecfeff',
+            '--bg-grad-a': 'rgba(8, 145, 178, 0.16)',
+            '--bg-grad-b': 'rgba(20, 184, 166, 0.13)',
+            '--surface': '#ffffff',
+            '--surface-soft': '#f0fdff',
+            '--surface-glass': 'rgba(255, 255, 255, 0.84)',
+            '--border': '#c8f0f4',
+            '--text': '#083344',
+            '--text-muted': '#3a6675',
+            '--primary': '#0891b2',
+            '--primary-hover': '#0e7490',
+            '--secondary': '#14b8a6',
+            '--accent-soft': '#cffafe',
+            '--header-bg': 'linear-gradient(135deg, #083344 0%, #0e7490 55%, #0d9488 100%)',
+            '--badge-bg': '#cffafe',
+            '--badge-text': '#155e75',
+            '--glow': 'rgba(8, 145, 178, 0.28)',
+            '--icon-aura': 'radial-gradient(circle, rgba(34, 211, 238, 0.28) 0%, rgba(20, 184, 166, 0.1) 56%, transparent 72%)',
+            '--icon-filter': 'hue-rotate(-22deg) saturate(1.12) brightness(1.02)',
+            '--footer-bg': 'rgba(255, 255, 255, 0.74)'
+          }
+        },
+        {
+          id: 'gold',
+          name: 'الذهب الملكي',
+          mode: 'فاتح',
+          swatches: ['#451a03', '#d97706', '#f59e0b', '#fffbeb'],
+          vars: {
+            '--bg': '#fffbeb',
+            '--bg-grad-a': 'rgba(217, 119, 6, 0.14)',
+            '--bg-grad-b': 'rgba(245, 158, 11, 0.12)',
+            '--surface': '#ffffff',
+            '--surface-soft': '#fffdf2',
+            '--surface-glass': 'rgba(255, 255, 255, 0.86)',
+            '--border': '#f4e0a8',
+            '--text': '#291a06',
+            '--text-muted': '#7a5c2e',
+            '--primary': '#d97706',
+            '--primary-hover': '#b45309',
+            '--secondary': '#eab308',
+            '--accent-soft': '#fef3c7',
+            '--header-bg': 'linear-gradient(135deg, #451a03 0%, #b45309 55%, #d97706 100%)',
+            '--badge-bg': '#fef3c7',
+            '--badge-text': '#92400e',
+            '--glow': 'rgba(217, 119, 6, 0.3)',
+            '--icon-aura': 'radial-gradient(circle, rgba(251, 191, 36, 0.32) 0%, rgba(217, 119, 6, 0.1) 56%, transparent 72%)',
+            '--icon-filter': 'hue-rotate(172deg) saturate(1.18) brightness(1.03)',
+            '--footer-bg': 'rgba(255, 255, 255, 0.76)'
+          }
+        },
+        {
+          id: 'coral',
+          name: 'الشفق الوردي',
+          mode: 'فاتح',
+          swatches: ['#881337', '#e11d48', '#fb7185', '#fff1f2'],
+          vars: {
+            '--bg': '#fff1f2',
+            '--bg-grad-a': 'rgba(225, 29, 72, 0.13)',
+            '--bg-grad-b': 'rgba(251, 146, 60, 0.12)',
+            '--surface': '#ffffff',
+            '--surface-soft': '#fff7f8',
+            '--surface-glass': 'rgba(255, 255, 255, 0.85)',
+            '--border': '#f9d4db',
+            '--text': '#3b0a18',
+            '--text-muted': '#824658',
+            '--primary': '#e11d48',
+            '--primary-hover': '#be123c',
+            '--secondary': '#f97316',
+            '--accent-soft': '#ffe4e6',
+            '--header-bg': 'linear-gradient(135deg, #4c0519 0%, #be123c 55%, #ea580c 100%)',
+            '--badge-bg': '#ffe4e6',
+            '--badge-text': '#9f1239',
+            '--glow': 'rgba(225, 29, 72, 0.28)',
+            '--icon-aura': 'radial-gradient(circle, rgba(251, 113, 133, 0.3) 0%, rgba(249, 115, 22, 0.08) 56%, transparent 72%)',
+            '--icon-filter': 'hue-rotate(122deg) saturate(1.16) brightness(1.02)',
+            '--footer-bg': 'rgba(255, 255, 255, 0.74)'
+          }
+        },
+        {
+          id: 'emerald',
+          name: 'الزمرد الرقمي',
+          mode: 'فاتح',
+          swatches: ['#064e3b', '#059669', '#10b981', '#ecfdf5'],
+          vars: {
+            '--bg': '#ecfdf5',
+            '--bg-grad-a': 'rgba(5, 150, 105, 0.14)',
+            '--bg-grad-b': 'rgba(20, 184, 166, 0.12)',
+            '--surface': '#ffffff',
+            '--surface-soft': '#f3fcf8',
+            '--surface-glass': 'rgba(255, 255, 255, 0.85)',
+            '--border': '#c6f0de',
+            '--text': '#064e3b',
+            '--text-muted': '#356b5a',
+            '--primary': '#059669',
+            '--primary-hover': '#047857',
+            '--secondary': '#0d9488',
+            '--accent-soft': '#d1fae5',
+            '--header-bg': 'linear-gradient(135deg, #064e3b 0%, #059669 55%, #0d9488 100%)',
+            '--badge-bg': '#d1fae5',
+            '--badge-text': '#065f46',
+            '--glow': 'rgba(5, 150, 105, 0.28)',
+            '--icon-aura': 'radial-gradient(circle, rgba(52, 211, 153, 0.28) 0%, rgba(13, 148, 136, 0.08) 56%, transparent 72%)',
+            '--icon-filter': 'hue-rotate(-68deg) saturate(1.12) brightness(1.02)',
+            '--footer-bg': 'rgba(255, 255, 255, 0.74)'
+          }
+        },
+        {
+          id: 'deepspace',
+          name: 'الفضاء الداكن',
+          mode: 'داكن',
+          swatches: ['#030712', '#0ea5e9', '#6366f1', '#111827'],
+          vars: {
+            '--bg': '#060c1a',
+            '--bg-grad-a': 'rgba(14, 165, 233, 0.18)',
+            '--bg-grad-b': 'rgba(99, 102, 241, 0.18)',
+            '--surface': '#111b31',
+            '--surface-soft': '#0c1528',
+            '--surface-glass': 'rgba(17, 27, 49, 0.84)',
+            '--border': '#243554',
+            '--text': '#f1f5f9',
+            '--text-muted': '#94a3b8',
+            '--primary': '#38bdf8',
+            '--primary-hover': '#0ea5e9',
+            '--secondary': '#818cf8',
+            '--accent-soft': 'rgba(56, 189, 248, 0.14)',
+            '--header-bg': 'linear-gradient(135deg, #020617 0%, #0f172a 55%, #0e7490 100%)',
+            '--badge-bg': 'rgba(56, 189, 248, 0.18)',
+            '--badge-text': '#7dd3fc',
+            '--glow': 'rgba(56, 189, 248, 0.36)',
+            '--icon-aura': 'radial-gradient(circle, rgba(56, 189, 248, 0.3) 0%, rgba(129, 140, 248, 0.12) 58%, transparent 74%)',
+            '--icon-filter': 'hue-rotate(0deg) saturate(1.22) brightness(1.1)',
+            '--footer-bg': 'rgba(11, 18, 35, 0.85)'
+          }
+        },
+        {
+          id: 'midnight',
+          name: 'منتصف الليل البنفسجي',
+          mode: 'داكن',
+          swatches: ['#15072b', '#a855f7', '#ec4899', '#23113f'],
+          vars: {
+            '--bg': '#100622',
+            '--bg-grad-a': 'rgba(168, 85, 247, 0.22)',
+            '--bg-grad-b': 'rgba(236, 72, 153, 0.16)',
+            '--surface': '#1c0f38',
+            '--surface-soft': '#150b2c',
+            '--surface-glass': 'rgba(28, 15, 56, 0.85)',
+            '--border': '#372063',
+            '--text': '#f5f3ff',
+            '--text-muted': '#b8a5db',
+            '--primary': '#c084fc',
+            '--primary-hover': '#a855f7',
+            '--secondary': '#f472b6',
+            '--accent-soft': 'rgba(192, 132, 252, 0.16)',
+            '--header-bg': 'linear-gradient(135deg, #13042b 0%, #4c1d95 55%, #9d174d 100%)',
+            '--badge-bg': 'rgba(192, 132, 252, 0.2)',
+            '--badge-text': '#e9d5ff',
+            '--glow': 'rgba(192, 132, 252, 0.4)',
+            '--icon-aura': 'radial-gradient(circle, rgba(192, 132, 252, 0.34) 0%, rgba(244, 114, 182, 0.14) 58%, transparent 74%)',
+            '--icon-filter': 'hue-rotate(48deg) saturate(1.25) brightness(1.08)',
+            '--footer-bg': 'rgba(20, 9, 43, 0.86)'
+          }
+        },
+        {
+          id: 'obsidian',
+          name: 'الجرافيت والبرونز',
+          mode: 'داكن',
+          swatches: ['#0c0a09', '#f59e0b', '#fbbf24', '#1c1917'],
+          vars: {
+            '--bg': '#0c0a09',
+            '--bg-grad-a': 'rgba(245, 158, 11, 0.18)',
+            '--bg-grad-b': 'rgba(180, 83, 9, 0.14)',
+            '--surface': '#1c1917',
+            '--surface-soft': '#151312',
+            '--surface-glass': 'rgba(28, 25, 23, 0.88)',
+            '--border': '#38322e',
+            '--text': '#fafaf9',
+            '--text-muted': '#a8a29e',
+            '--primary': '#f59e0b',
+            '--primary-hover': '#d97706',
+            '--secondary': '#fbbf24',
+            '--accent-soft': 'rgba(245, 158, 11, 0.16)',
+            '--header-bg': 'linear-gradient(135deg, #0c0a09 0%, #292524 55%, #92400e 100%)',
+            '--badge-bg': 'rgba(245, 158, 11, 0.2)',
+            '--badge-text': '#fde68a',
+            '--glow': 'rgba(245, 158, 11, 0.35)',
+            '--icon-aura': 'radial-gradient(circle, rgba(251, 191, 36, 0.3) 0%, rgba(180, 83, 9, 0.12) 58%, transparent 74%)',
+            '--icon-filter': 'hue-rotate(175deg) saturate(1.22) brightness(1.08)',
+            '--footer-bg': 'rgba(18, 16, 15, 0.88)'
+          }
+        },
+        {
+          id: 'arctic',
+          name: 'الكوارتز الجليدي',
+          mode: 'فاتح',
+          swatches: ['#1e293b', '#475569', '#0ea5e9', '#f1f5f9'],
+          vars: {
+            '--bg': '#f1f5f9',
+            '--bg-grad-a': 'rgba(71, 85, 105, 0.11)',
+            '--bg-grad-b': 'rgba(14, 165, 233, 0.1)',
+            '--surface': '#ffffff',
+            '--surface-soft': '#f8fafc',
+            '--surface-glass': 'rgba(255, 255, 255, 0.86)',
+            '--border': '#cbd5e1',
+            '--text': '#0f172a',
+            '--text-muted': '#475569',
+            '--primary': '#334155',
+            '--primary-hover': '#1e293b',
+            '--secondary': '#0284c7',
+            '--accent-soft': '#e2e8f0',
+            '--header-bg': 'linear-gradient(135deg, #0f172a 0%, #334155 60%, #475569 100%)',
+            '--badge-bg': '#e2e8f0',
+            '--badge-text': '#1e293b',
+            '--glow': 'rgba(51, 65, 85, 0.25)',
+            '--icon-aura': 'radial-gradient(circle, rgba(148, 163, 184, 0.3) 0%, rgba(14, 165, 233, 0.08) 56%, transparent 72%)',
+            '--icon-filter': 'hue-rotate(-8deg) saturate(0.88) brightness(1.02)',
+            '--footer-bg': 'rgba(255, 255, 255, 0.78)'
+          }
+        }
+      ];
+
+      const INITIAL_AGENTS = [
+        { id: 'agent-1', name: 'مهندس التطبيقات', specialty: 'تصميم وبناء وتطوير تطبيقات الويب والموبايل', status: 'active', icon: 'code-2' },
+        { id: 'agent-2', name: 'مهندس البيانات', specialty: 'قواعد البيانات وCloudflare D1 والتكاملات', status: 'active', icon: 'database' },
+        { id: 'agent-3', name: 'مراقب الجودة والاختبار', specialty: 'اختبار التطبيقات واكتشاف الأخطاء والأمان', status: 'active', icon: 'shield-check' },
+        { id: 'agent-4', name: 'مهندس الأتمتة', specialty: 'سير العمل والربط والأتمتة', status: 'active', icon: 'workflow' },
+        { id: 'agent-5', name: 'خبير الوثائق والإدارة', specialty: 'Document Control والمراسلات والإجراءات', status: 'active', icon: 'folder-kanban' },
+        { id: 'agent-6', name: 'محلل الأعمال والبيانات', specialty: 'Excel وPower BI والمؤشرات والتقارير', status: 'active', icon: 'bar-chart-3' },
+        { id: 'agent-7', name: 'المدير العام – يامن', specialty: 'قيادة فريق المستقبل، استقبال توجيهات المالك، تحليل المهام وتوزيعها ومتابعة النتائج وتجميع التقارير ضمن الصلاحيات', status: 'active', icon: 'crown', isManager: true },
+        { id: 'agent-8', name: 'مانيوس – الذراع التنفيذي', specialty: 'تنفيذ المهام الكبيرة والمتعددة الخطوات بتكليف ومراجعة من يامن', status: 'active', icon: 'zap', note: 'تُظهر صفحة التكاملات أن Manus API v2 متصل بالوكلاء.' }
+      ];
+
+      function buildInitialState() {
+        const completedTitles = [
+          'اختبار تعاون وكلاء المستقبل – تحليل شركة افتراضية',
+          'اختبار اتصال Manus',
+          'اختبار بوابة الجودة بعد الإصلاح',
+          'اختبار اتصال Groq'
+        ];
+        const failedWithReportTitles = [
+          'تعريف',
+          'اختبار اتصال Gemini لفريق الوكلاء',
+          'اختبار التحويل الاحتياطي للنموذج',
+          'اختبار التصميم العملي النهائي لضبط الوثائق',
+          'إعادة اختبار عملي: ضبط الوثائق المختصر',
+          'اختبار عملي: دورة ضبط الوثائق',
+          'اختبار GPT-OSS بعد ضبط مستوى التفكير',
+          'جديد٢',
+          'جديد',
+          'اختبار فريق Groq الكامل',
+          'اختبار قبول الإصلاحات',
+          'اختبار',
+          'اختبار'
+        ];
+        const failedWithoutReportTitles = [
+          'اختبار دورة تنفيذ الوكلاء – منظومة المستقبل',
+          'اختبار Gemini بعد إصلاح التحويل',
+          'اختبار', 'اختبار', 'اختبار', 'اختبار', 'اختبار', 'اختبار', 'اختبار'
+        ];
+
+        const tasks = [];
+        let c = 1;
+        completedTitles.forEach((title, idx) => {
+          const agent = idx === 1 ? 'مانيوس – الذراع التنفيذي' : (idx === 2 ? 'مراقب الجودة والاختبار' : 'المدير العام – يامن');
+          tasks.push({
+            id: `t-${c++}`,
+            title,
+            status: 'completed',
+            agent,
+            date: `2026-12-17 15:${String(37 - idx * 7).padStart(2, '0')}:22`,
+            hasReport: true,
+            summary: `اكتملت المهمة بنجاح عبر (${agent}) واجتازت التحقق المطلوب ضمن غرفة العمليات.`
+          });
+        });
+        failedWithReportTitles.forEach((title, idx) => {
+          const agent = title.includes('ضبط الوثائق') ? 'خبير الوثائق والإدارة' : 'المدير العام – يامن';
+          tasks.push({
+            id: `t-${c++}`,
+            title,
+            status: 'failed',
+            agent,
+            date: `2026-12-17 ${String(14 - (idx % 4)).padStart(2, '0')}:${String(50 - idx * 2).padStart(2, '0')}:10`,
+            hasReport: true,
+            summary: 'تعذر استكمال المهمة في المحاولة المسجلة؛ يُنصح بمراجعة سجل النشاط وإعادة الاختبار.'
+          });
+        });
+        failedWithoutReportTitles.forEach((title, idx) => {
+          tasks.push({
+            id: `t-${c++}`,
+            title,
+            status: 'failed',
+            agent: 'المدير العام – يامن',
+            date: `2026-12-16 19:${String(55 - idx * 3).padStart(2, '0')}:00`,
+            hasReport: false,
+            summary: 'مهمة تجريبية فشلت قبل توليد تقرير نهائي.'
+          });
+        });
+
+        const activity = [
+          { id: 'a-1', type: 'manus_task_completed', date: '2026-12-17 15:37:22', message: 'اكتملت مهمة Manus بنجاح وتحديث النتيجة.' },
+          { id: 'a-2', type: 'agent_test_submitted', date: '2026-12-17 15:32:22', message: 'تم إرسال مهمة اختبار جديدة للوكلاء.' },
+          { id: 'a-3', type: 'manus_api_verified', date: '2026-12-17 15:05:27', message: 'تم التحقق من اتصال Manus API v2 بنجاح.' },
+          { id: 'a-4', type: 'manus_task_completed', date: '2026-12-17 15:05:24', message: 'اكتملت مهمة اختبار اتصال Manus.' },
+          { id: 'a-5', type: 'manus_task_created', date: '2026-12-17 15:04:24', message: 'تم إنشاء مهمة تنفيذية عبر Manus.' },
+          { id: 'a-6', type: 'task_started', date: '2026-12-17 15:04:22', message: 'بدأ تنفيذ المهمة بواسطة المدير العام – يامن.' },
+          { id: 'a-7', type: 'task_created', date: '2026-12-17 15:03:27', message: 'تم تسجيل مهمة جديدة في غرفة العمليات.' },
+          { id: 'a-8', type: 'manus_api_verified', date: '2026-12-17 15:00:05', message: 'تم فحص جاهزية Manus API v2.' },
+          { id: 'a-9', type: 'agent_added', date: '2026-12-17 14:26:59', message: 'تمت إضافة الوكيل (مانيوس – الذراع التنفيذي) إلى الفريق.' },
+          { id: 'a-10', type: 'task_quality_failed', date: '2026-12-16 19:20:14', message: 'فشل التحقق في بوابة الجودة لأحد الاختبارات السابقة.' },
+          { id: 'a-11', type: 'team_task_processed', date: '2026-12-16 18:51:39', message: 'بدء تسجيل أحداث فريق وكلاء المستقبل.' }
+        ];
+
+        const integrations = [
+          { name: 'GitHub', status: 'connected', label: 'متصل بالوكلاء', desc: 'API موثق من Worker؛ القراءة فقط متاحة.', icon: 'git-branch' },
+          { name: 'Manus', status: 'connected', label: 'متصل بالوكلاء', desc: 'Manus API v2 موثق؛ الإرسال والمتابعة مفعّلان.', icon: 'zap' },
+          { name: 'Cloudflare', status: 'limited', label: 'متاح داخل ChatGPT فقط', desc: 'لم يتم تزويد بيانات اعتماد Worker بعد.', icon: 'cloud' },
+          { name: 'Gmail', status: 'pending', label: 'بانتظار إعداد OAuth', desc: 'يلزم إعداد عميل Google OAuth وموافقة المالك.', icon: 'mail' },
+          { name: 'Google Calendar', status: 'pending', label: 'بانتظار إعداد OAuth', desc: 'يلزم إعداد عميل Google OAuth وموافقة المالك.', icon: 'calendar' },
+          { name: 'Google Drive', status: 'unavailable', label: 'غير متاح حالياً', desc: 'الموصل معطّل وغير متاح للتثبيت.', icon: 'hard-drive' }
+        ];
+
+        const approvals = [
+          { service: 'GitHub · create_issue', status: 'approved', date: '2026-12-16 16:47:08', note: 'وافق المالك؛ التنفيذ ينتظر تفعيل موصل الخدمة.' }
+        ];
+
+        const auditLogs = [
+          { date: '2026-12-18 07:30:03', text: 'نجاح اتصال Worker بمستودع GitHub للقراءة فقط (6 ملفات، 475ms).' },
+          { date: '2026-12-16 18:50:54', text: 'نجاح اتصال GitHub للقراءة فقط (6 ملفات).' },
+          { date: '2026-12-16 16:47:19', text: 'قرار المالك على طلب الموافقة create_issue دون تنفيذ خارجي.' },
+          { date: '2026-12-16 14:08:21', text: 'إنشاء سجل التكاملات وقائمة الموافقات وسجل التدقيق.' }
+        ];
+
+        return { agents: INITIAL_AGENTS, tasks, activity, integrations, approvals, auditLogs, unreadNotifs: 3, lastUpdated: '12:55 م' };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.agents) && Array.isArray(parsed.tasks)) return parsed;
+          }
+        } catch (err) {}
+        return buildInitialState();
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+      }
+
+      function loadThemeId() {
+        try {
+          const id = localStorage.getItem(THEME_KEY);
+          if (id && THEMES.some((t) => t.id === id)) return id;
+        } catch (err) {}
+        return 'sapphire';
+      }
+
+      function saveThemeId(id) {
+        try { localStorage.setItem(THEME_KEY, id); } catch (err) {}
+      }
+
+      let state = loadState();
+      let currentThemeId = loadThemeId();
+      let activeView = 'home';
+      let taskFilter = 'all';
+      let taskSearch = '';
+      let reportFilter = 'all';
+      let activityFilter = 'all';
+      let confirmCallback = null;
+      let doughnutChart = null;
+      let barChart = null;
+
+      function applyTheme(themeId) {
+        const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
+        currentThemeId = theme.id;
+        const root = document.documentElement;
+        Object.entries(theme.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+        saveThemeId(theme.id);
+        const label = document.getElementById('current-theme-label');
+        if (label) label.textContent = theme.name;
+        renderThemeStrips();
+        if (activeView === 'kpi') renderCharts();
+      }
+
+      function formatNowTime() {
+        const d = new Date();
+        let h = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, '0');
+        const period = h >= 12 ? 'م' : 'ص';
+        h = h % 12 || 12;
+        return `${h}:${m} ${period}`;
+      }
+
+      function formatNowTimestamp() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'app-primary-btn flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-lg';
+        el.innerHTML = `<i data-lucide="sparkles" class="h-4 w-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+        container.appendChild(el);
+        refreshIcons();
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 250);
+        }, 2600);
+      }
+
+      function openView(viewName, fromHistory) {
+        activeView = viewName;
+        document.getElementById('notif-panel').classList.add('hidden');
+        document.querySelectorAll('.app-view').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+        });
+        if (!fromHistory) {
+          try {
+            if (viewName === 'home') {
+              history.pushState({ view: 'home' }, '', '#home');
+            } else {
+              history.pushState({ view: viewName }, '', `#${viewName}`);
+            }
+          } catch (err) {}
+        }
+        renderAll();
+        if (viewName === 'kpi') setTimeout(renderCharts, 40);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Bind Android hardware/gesture back button using History API
+      window.addEventListener('popstate', (e) => {
+        const confirmModal = document.getElementById('confirm-modal');
+        const detailModal = document.getElementById('detail-modal');
+        const notifPanel = document.getElementById('notif-panel');
+        if (!confirmModal.classList.contains('hidden')) {
+          closeConfirm();
+          return;
+        }
+        if (!detailModal.classList.contains('hidden')) {
+          closeDetailModal();
+          return;
+        }
+        if (!notifPanel.classList.contains('hidden')) {
+          notifPanel.classList.add('hidden');
+          return;
+        }
+        const target = (e.state && e.state.view) || (location.hash ? location.hash.replace('#', '') : 'home');
+        const validViews = ['home', 'agents', 'tasks', 'reports', 'new-task', 'activity', 'integrations', 'approvals', 'kpi', 'manager', 'settings'];
+        openView(validViews.includes(target) ? target : 'home', true);
+      });
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onConfirm;
+        const m = document.getElementById('confirm-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const m = document.getElementById('confirm-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      function openDetailModal(task, isReport) {
+        document.getElementById('detail-modal-title').textContent = task.title;
+        document.getElementById('detail-modal-meta').textContent = `${task.agent} · ${task.date}`;
+        const badge = task.status === 'completed'
+          ? '<span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-500">مكتملة</span>'
+          : '<span class="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-bold text-rose-500">فاشلة</span>';
+        document.getElementById('detail-modal-body').innerHTML = `
+          <div class="app-surface-soft flex items-center justify-between rounded-xl border p-3">
+            <span class="app-muted text-xs font-bold">الحالة</span>${badge}
+          </div>
+          <div>
+            <h4 class="app-muted text-xs font-bold mb-1.5">${isReport ? 'ملخص التقرير' : 'تفاصيل المهمة'}</h4>
+            <p class="app-surface-soft rounded-xl border p-4 text-sm leading-relaxed">${escapeHtml(task.summary || 'لا توجد تفاصيل إضافية.')}</p>
+          </div>
+        `;
+        const footer = document.getElementById('detail-modal-footer');
+        footer.innerHTML = '';
+        if (task.hasReport) {
+          const dl = document.createElement('button');
+          dl.type = 'button';
+          dl.className = 'app-primary-btn inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold';
+          dl.innerHTML = '<i data-lucide="download" class="h-4 w-4"></i> تحميل (.md)';
+          dl.addEventListener('click', () => downloadReport(task));
+          footer.appendChild(dl);
+        }
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'app-input rounded-xl px-4 py-2 text-xs font-bold';
+        close.textContent = 'إغلاق';
+        close.addEventListener('click', closeDetailModal);
+        footer.appendChild(close);
+        const m = document.getElementById('detail-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        refreshIcons();
+      }
+
+      function closeDetailModal() {
+        const m = document.getElementById('detail-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      function downloadReport(task) {
+        const md = `# ${task.title}\n\n- **الوكيل:** ${task.agent}\n- **الحالة:** ${task.status === 'completed' ? 'مكتملة' : 'فاشلة'}\n- **التاريخ:** ${task.date}\n\n## الملخص\n${task.summary || ''}\n`;
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `report-${task.id}.md`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('تم تحميل التقرير بصيغة Markdown');
+      }
+
+      function renderHomeGrid() {
+        const total = state.tasks.length;
+        const completed = state.tasks.filter((t) => t.status === 'completed').length;
+        const reports = state.tasks.filter((t) => t.hasReport).length;
+        const connected = state.integrations.filter((i) => i.status === 'connected').length;
+        const rate = total > 0 ? ((completed / total) * 100).toFixed(0) : 0;
+
+        const cards = [
+          { view: 'agents', title: 'فريق الوكلاء', sub: `${state.agents.length} نشطين`, img: './icons/agents.webp' },
+          { view: 'tasks', title: 'إدارة المهام', sub: `${total} مهمة`, img: './icons/tasks.webp' },
+          { view: 'reports', title: 'التقارير', sub: `${reports} تقريراً`, img: './icons/reports.webp' },
+          { view: 'new-task', title: 'مهمة جديدة', sub: 'إرسال فوري', img: './icons/new_task.webp' },
+          { view: 'activity', title: 'سجل النشاط', sub: `${state.activity.length} حدثاً`, img: './icons/activity.webp' },
+          { view: 'integrations', title: 'التكاملات', sub: `${connected} متصلة`, img: './icons/integrations.webp' },
+          { view: 'approvals', title: 'الموافقات', sub: `${state.approvals.length} معتمد`, img: './icons/approvals.webp' },
+          { view: 'kpi', title: 'المؤشرات', sub: `إنجاز ${rate}%`, img: './icons/kpi.webp' },
+          { view: 'manager', title: 'القائد يامن', sub: 'غرفة القيادة', img: './icons/manager.webp' }
+        ];
+
+        const grid = document.getElementById('home-cards-grid');
+        grid.innerHTML = '';
+        cards.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tile-card flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl px-2 py-3 sm:px-4 sm:py-4 text-center focus:outline-none';
+          btn.innerHTML = `
+            <div class="icon-stage relative z-10 h-14 w-14 sm:h-20 sm:w-20">
+              <img src="${c.img}" alt="${escapeHtml(c.title)}" class="icon-3d h-12 w-12 sm:h-16 sm:w-16 md:h-18 md:w-18 object-contain select-none" />
+            </div>
+            <h2 class="relative z-10 mt-1.5 sm:mt-2.5 text-xs sm:text-sm md:text-base font-extrabold leading-tight">${escapeHtml(c.title)}</h2>
+            <span class="app-badge relative z-10 mt-1.5 rounded-full px-2 sm:px-3 py-0.5 text-[9px] sm:text-xs font-bold">${escapeHtml(c.sub)}</span>
+          `;
+          btn.addEventListener('click', () => openView(c.view));
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderThemeStrips() {
+        const container = document.getElementById('theme-strips-container');
+        if (!container) return;
+        container.innerHTML = '';
+        THEMES.forEach((t) => {
+          const isActive = t.id === currentThemeId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `theme-strip flex w-full items-center justify-between gap-3 rounded-2xl p-3 text-right ${isActive ? 'is-active' : ''}`;
+          btn.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="flex h-10 w-24 shrink-0 overflow-hidden rounded-xl shadow-inner border border-black/10">
+                ${t.swatches.map((hex) => `<span class="flex-1 h-full" style="background:${hex}"></span>`).join('')}
+              </div>
+              <div class="min-w-0">
+                <p class="truncate text-sm font-extrabold">${escapeHtml(t.name)}</p>
+                <p class="app-muted text-[11px]">${escapeHtml(t.mode)}</p>
+              </div>
+            </div>
+            <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${isActive ? 'app-primary-btn' : 'app-surface-soft border'}">
+              ${isActive ? '<i data-lucide="check" class="h-4 w-4"></i>' : ''}
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            applyTheme(t.id);
+            showToast(`تم تفعيل ثيم: ${t.name}`);
+          });
+          container.appendChild(btn);
+        });
+        refreshIcons();
+      }
+
+      function renderNotifications() {
+        const dot = document.getElementById('notif-dot');
+        if (state.unreadNotifs > 0) {
+          dot.textContent = state.unreadNotifs;
+          dot.classList.remove('hidden');
+        } else {
+          dot.classList.add('hidden');
+        }
+        const list = document.getElementById('notif-list');
+        const items = state.activity.slice(0, 6);
+        list.innerHTML = items.length === 0
+          ? '<div class="app-muted p-4 text-center text-xs">لا توجد إشعارات جديدة</div>'
+          : items.map((ev) => `
+              <div class="px-4 py-3 text-xs hover:bg-black/5 transition">
+                <p class="font-semibold">${escapeHtml(ev.message)}</p>
+                <p class="app-muted mt-0.5 text-[10px]" dir="ltr">${escapeHtml(ev.date)}</p>
+              </div>
+            `).join('');
+      }
+
+      function renderAgents() {
+        document.getElementById('agents-active-count').textContent = state.agents.length;
+        const grid = document.getElementById('agents-grid');
+        grid.innerHTML = '';
+        state.agents.forEach((a) => {
+          const card = document.createElement('article');
+          card.className = 'app-surface flex flex-col justify-between rounded-2xl border p-5 shadow-sm';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="app-primary-btn flex h-11 w-11 items-center justify-center rounded-xl">
+                  <i data-lucide="${a.icon}" class="h-5 w-5"></i>
+                </div>
+                <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-500">active</span>
+              </div>
+              <h3 class="mt-3 text-sm font-bold">${escapeHtml(a.name)}</h3>
+              <p class="app-muted mt-1.5 text-xs leading-relaxed">${escapeHtml(a.specialty)}</p>
+              ${a.note ? `<p class="app-surface-soft mt-2 rounded-lg border px-2.5 py-1.5 text-[11px] app-muted">${escapeHtml(a.note)}</p>` : ''}
+            </div>
+            <button type="button" class="assign-btn app-input mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold hover:opacity-90 transition">
+              <i data-lucide="send" class="h-3.5 w-3.5"></i> تكليف بمهمة
+            </button>
+          `;
+          card.querySelector('.assign-btn').addEventListener('click', () => {
+            document.getElementById('task-agent-select').value = a.name;
+            openView('new-task');
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function renderTasks() {
+        document.querySelectorAll('.task-filter-btn').forEach((btn) => {
+          const active = btn.dataset.taskFilter === taskFilter;
+          btn.className = active
+            ? 'task-filter-btn app-primary-btn rounded-lg px-3 py-1.5 transition'
+            : 'task-filter-btn app-muted rounded-lg px-3 py-1.5 transition';
+        });
+        const list = document.getElementById('tasks-list');
+        const q = taskSearch.trim().toLowerCase();
+        const filtered = state.tasks.filter((t) => (taskFilter === 'all' || t.status === taskFilter) && (!q || t.title.toLowerCase().includes(q) || t.agent.toLowerCase().includes(q)));
+        if (filtered.length === 0) {
+          list.innerHTML = '<div class="app-surface rounded-2xl border border-dashed p-8 text-center text-sm app-muted">لا توجد مهام مطابقة.</div>';
+          return;
+        }
+        list.innerHTML = '';
+        filtered.forEach((task) => {
+          const ok = task.status === 'completed';
+          const row = document.createElement('div');
+          row.className = 'app-surface flex flex-col gap-3 rounded-2xl border p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between';
+          row.innerHTML = `
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${ok ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">
+                <i data-lucide="${ok ? 'check-circle-2' : 'x-circle'}" class="h-4.5 w-4.5"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm font-bold">${escapeHtml(task.title)}</h3>
+                  <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${ok ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">${ok ? 'completed' : 'failed'}</span>
+                </div>
+                <p class="app-muted mt-1 text-xs">${escapeHtml(task.agent)} · ${escapeHtml(task.date)}</p>
+              </div>
+            </div>
+            <div class="flex shrink-0 items-center gap-2 self-end sm:self-center">
+              <button type="button" class="view-btn app-input inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold"><i data-lucide="eye" class="h-3.5 w-3.5"></i> عرض</button>
+              <button type="button" class="del-btn inline-flex items-center gap-1 rounded-xl border border-rose-300/60 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-500"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i> حذف</button>
+            </div>
+          `;
+          row.querySelector('.view-btn').addEventListener('click', () => openDetailModal(task, false));
+          row.querySelector('.del-btn').addEventListener('click', () => {
+            openConfirm('حذف المهمة', `هل تريد حذف "${task.title}"؟`, () => {
+              state.tasks = state.tasks.filter((x) => x.id !== task.id);
+              state.activity.unshift({ id: `a-${Date.now()}`, type: 'task_deleted', date: formatNowTimestamp(), message: `تم حذف المهمة: ${task.title}` });
+              saveState();
+              renderAll();
+              showToast('تم حذف المهمة');
+            });
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function renderReports() {
+        document.querySelectorAll('.report-filter-btn').forEach((btn) => {
+          const active = btn.dataset.reportFilter === reportFilter;
+          btn.className = active
+            ? 'report-filter-btn app-primary-btn rounded-lg px-3 py-1.5 transition'
+            : 'report-filter-btn app-muted rounded-lg px-3 py-1.5 transition';
+        });
+        const grid = document.getElementById('reports-grid');
+        const list = state.tasks.filter((t) => t.hasReport && (reportFilter === 'all' || t.status === reportFilter));
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="app-surface col-span-full rounded-2xl border border-dashed p-8 text-center text-sm app-muted">لا توجد تقارير.</div>';
+          return;
+        }
+        grid.innerHTML = '';
+        list.forEach((task) => {
+          const ok = task.status === 'completed';
+          const card = document.createElement('article');
+          card.className = 'app-surface flex flex-col justify-between rounded-2xl border p-5 shadow-sm';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="app-badge flex h-10 w-10 items-center justify-center rounded-xl"><i data-lucide="file-text" class="h-5 w-5"></i></div>
+                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${ok ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">${ok ? 'مكتمل' : 'فاشل'}</span>
+              </div>
+              <h3 class="mt-3 text-sm font-bold leading-snug">${escapeHtml(task.title)}</h3>
+              <p class="app-muted mt-1 text-xs">${escapeHtml(task.agent)} · ${escapeHtml(task.date)}</p>
+              <p class="app-muted mt-2 line-clamp-2 text-xs leading-relaxed">${escapeHtml(task.summary || '')}</p>
+            </div>
+            <div class="mt-4 flex items-center gap-2 border-t pt-3" style="border-color: var(--border)">
+              <button type="button" class="open-btn app-input flex flex-1 items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold"><i data-lucide="eye" class="h-3.5 w-3.5"></i> عرض</button>
+              <button type="button" class="dl-btn app-primary-btn flex flex-1 items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold"><i data-lucide="download" class="h-3.5 w-3.5"></i> .md</button>
+              <button type="button" class="del-btn rounded-xl border border-rose-300/60 bg-rose-500/10 p-1.5 text-rose-500"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button>
+            </div>
+          `;
+          card.querySelector('.open-btn').addEventListener('click', () => openDetailModal(task, true));
+          card.querySelector('.dl-btn').addEventListener('click', () => downloadReport(task));
+          card.querySelector('.del-btn').addEventListener('click', () => {
+            openConfirm('حذف التقرير', `سيُحذف التقرير "${task.title}" فقط مع الإبقاء على المهمة.`, () => {
+              task.hasReport = false;
+              saveState();
+              renderAll();
+              showToast('تم حذف التقرير مع الاحتفاظ بالمهمة');
+            });
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function renderActivity() {
+        const list = document.getElementById('activity-list');
+        const filtered = state.activity.filter((ev) => {
+          if (activityFilter === 'all') return true;
+          if (activityFilter === 'manus') return ev.type.includes('manus');
+          if (activityFilter === 'task') return ev.type.includes('task');
+          if (activityFilter === 'error') return ev.type.includes('failed');
+          return true;
+        });
+        list.innerHTML = filtered.length === 0
+          ? '<div class="app-muted p-8 text-center text-sm">سجل النشاط فارغ.</div>'
+          : filtered.map((ev) => `
+              <div class="flex items-start gap-3 px-5 py-3.5">
+                <div class="app-badge mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+                  <i data-lucide="${ev.type.includes('failed') ? 'alert-triangle' : 'zap'}" class="h-4 w-4"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <code class="app-surface-soft rounded border px-2 py-0.5 text-[11px] font-bold">${escapeHtml(ev.type)}</code>
+                    <span class="app-muted text-[11px]" dir="ltr">${escapeHtml(ev.date)}</span>
+                  </div>
+                  <p class="app-muted mt-1 text-xs">${escapeHtml(ev.message)}</p>
+                </div>
+              </div>
+            `).join('');
+      }
+
+      function renderIntegrationsAndApprovals() {
+        document.getElementById('integrations-grid').innerHTML = state.integrations.map((item) => {
+          const badge = item.status === 'connected'
+            ? 'bg-emerald-500/15 text-emerald-500'
+            : (item.status === 'pending' ? 'bg-amber-500/15 text-amber-500' : 'app-badge');
+          return `
+            <div class="app-surface rounded-2xl border p-5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="app-surface-soft flex h-10 w-10 items-center justify-center rounded-xl border"><i data-lucide="${item.icon}" class="h-5 w-5" style="color: var(--primary)"></i></div>
+                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold ${badge}">${escapeHtml(item.label)}</span>
+              </div>
+              <h3 class="mt-3 text-sm font-bold">${escapeHtml(item.name)}</h3>
+              <p class="app-muted mt-1.5 text-xs leading-relaxed">${escapeHtml(item.desc)}</p>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('audit-list').innerHTML = state.auditLogs.map((l) => `
+          <div class="app-surface-soft rounded-xl border px-3.5 py-2.5">
+            <p class="text-xs font-medium">${escapeHtml(l.text)}</p>
+            <p class="app-muted mt-1 text-[10px]" dir="ltr">${escapeHtml(l.date)}</p>
+          </div>
+        `).join('');
+
+        document.getElementById('approvals-list').innerHTML = state.approvals.map((ap) => `
+          <div class="app-surface rounded-2xl border p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-extrabold" dir="ltr">${escapeHtml(ap.service)}</span>
+              <span class="rounded-full bg-emerald-500 px-3 py-0.5 text-[11px] font-bold text-white">${escapeHtml(ap.status)}</span>
+            </div>
+            <p class="app-muted mt-2 text-xs leading-relaxed">${escapeHtml(ap.note)}</p>
+            <p class="app-muted mt-1.5 text-[11px]" dir="ltr">${escapeHtml(ap.date)}</p>
+          </div>
+        `).join('');
+      }
+
+      function updateKPIs() {
+        const total = state.tasks.length;
+        const completed = state.tasks.filter((t) => t.status === 'completed').length;
+        const failed = state.tasks.filter((t) => t.status === 'failed').length;
+        const rate = total > 0 ? ((completed / total) * 100).toFixed(1) : '0.0';
+        document.getElementById('kpi-agents').textContent = state.agents.length;
+        document.getElementById('kpi-tasks').textContent = total;
+        document.getElementById('kpi-completed').textContent = completed;
+        document.getElementById('kpi-failed').textContent = failed;
+        document.getElementById('kpi-rate').textContent = `نسبة الإنجاز: ${rate}%`;
+        document.getElementById('last-updated-text').textContent = state.lastUpdated || formatNowTime();
+      }
+
+      function renderCharts() {
+        if (!window.Chart) return;
+        const styles = getComputedStyle(document.documentElement);
+        const textColor = styles.getPropertyValue('--text').trim() || '#0f172a';
+        const primary = styles.getPropertyValue('--primary').trim() || '#2563eb';
+        const secondary = styles.getPropertyValue('--secondary').trim() || '#06b6d4';
+
+        const completed = state.tasks.filter((t) => t.status === 'completed').length;
+        const failed = state.tasks.filter((t) => t.status === 'failed').length;
+        const reportsCompleted = state.tasks.filter((t) => t.hasReport && t.status === 'completed').length;
+        const reportsFailed = state.tasks.filter((t) => t.hasReport && t.status === 'failed').length;
+
+        const dCtx = document.getElementById('kpi-doughnut-chart');
+        if (doughnutChart) doughnutChart.destroy();
+        doughnutChart = new Chart(dCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['مكتملة', 'فاشلة'],
+            datasets: [{ data: [completed, failed], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
+          }
+        });
+
+        const bCtx = document.getElementById('kpi-bar-chart');
+        if (barChart) barChart.destroy();
+        barChart = new Chart(bCtx, {
+          type: 'bar',
+          data: {
+            labels: ['الوكلاء', 'تقارير مكتملة', 'تقارير فاشلة', 'التكاملات'],
+            datasets: [{
+              label: 'العدد',
+              data: [state.agents.length, reportsCompleted, reportsFailed, state.integrations.length],
+              backgroundColor: [primary, '#10b981', '#f43f5e', secondary],
+              borderRadius: 10
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: textColor }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: textColor } }
+            }
+          }
+        });
+      }
+
+      function populateAgentSelect() {
+        const select = document.getElementById('task-agent-select');
+        const prev = select.value;
+        select.innerHTML = state.agents.map((a) => `<option value="${escapeHtml(a.name)}">${escapeHtml(a.name)}</option>`).join('');
+        select.value = prev || 'المدير العام – يامن';
+      }
+
+      function renderAll() {
+        renderHomeGrid();
+        renderNotifications();
+        renderAgents();
+        renderTasks();
+        renderReports();
+        renderActivity();
+        renderIntegrationsAndApprovals();
+        renderThemeStrips();
+        updateKPIs();
+        populateAgentSelect();
+        refreshIcons();
+      }
+
+      // Header Buttons
+      document.getElementById('header-home-logo').addEventListener('click', () => openView('home'));
+      document.getElementById('header-settings-btn').addEventListener('click', () => openView('settings'));
+
+      document.getElementById('header-notif-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('notif-panel').classList.toggle('hidden');
+      });
+      document.getElementById('mark-all-read-btn').addEventListener('click', () => {
+        state.unreadNotifs = 0;
+        saveState();
+        renderNotifications();
+        showToast('تم تحديد جميع الإشعارات كمقروءة');
+      });
+      document.addEventListener('click', (e) => {
+        const panel = document.getElementById('notif-panel');
+        if (!panel.contains(e.target) && !e.target.closest('#header-notif-btn')) {
+          panel.classList.add('hidden');
+        }
+      });
+
+      // Filters & Forms
+      document.getElementById('tasks-search').addEventListener('input', (e) => { taskSearch = e.target.value; renderTasks(); refreshIcons(); });
+      document.querySelectorAll('.task-filter-btn').forEach((btn) => btn.addEventListener('click', () => { taskFilter = btn.dataset.taskFilter; renderTasks(); refreshIcons(); }));
+      document.querySelectorAll('.report-filter-btn').forEach((btn) => btn.addEventListener('click', () => { reportFilter = btn.dataset.reportFilter; renderReports(); refreshIcons(); }));
+      document.getElementById('activity-filter').addEventListener('change', (e) => { activityFilter = e.target.value; renderActivity(); refreshIcons(); });
+      document.getElementById('clear-activity-btn').addEventListener('click', () => {
+        openConfirm('حذف سجل النشاط', 'هل تريد مسح جميع قيود سجل النشاط؟', () => {
+          state.activity = [];
+          saveState();
+          renderAll();
+          showToast('تم مسح سجل النشاط');
+        });
+      });
+
+      document.getElementById('gm-assign-btn').addEventListener('click', () => {
+        document.getElementById('task-agent-select').value = 'المدير العام – يامن';
+        openView('new-task');
+      });
+      document.getElementById('gm-view-agents-btn').addEventListener('click', () => openView('agents'));
+
+      document.getElementById('reset-data-btn').addEventListener('click', () => {
+        openConfirm('استعادة البيانات الافتراضية', 'سيتم إعادة ضبط جميع المهام والتقارير وسجل النشاط للبيانات الأصلية.', () => {
+          state = buildInitialState();
+          saveState();
+          renderAll();
+          showToast('تمت استعادة البيانات الافتراضية');
+        });
+      });
+
+      document.getElementById('new-task-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('task-title-input').value.trim();
+        const details = document.getElementById('task-details-input').value.trim();
+        const agent = document.getElementById('task-agent-select').value;
+        const makeReport = document.getElementById('task-generate-report-check').checked;
+        if (!title || !details) return;
+        const ts = formatNowTimestamp();
+        state.tasks.unshift({ id: `t-${Date.now()}`, title, status: 'completed', agent, date: ts, hasReport: makeReport, summary: details });
+        state.activity.unshift({ id: `a-${Date.now()}`, type: 'task_created', date: ts, message: `مهمة جديدة لـ (${agent}): ${title}` });
+        state.unreadNotifs = (state.unreadNotifs || 0) + 1;
+        state.lastUpdated = formatNowTime();
+        saveState();
+        e.target.reset();
+        document.getElementById('task-agent-select').value = 'المدير العام – يامن';
+        document.getElementById('task-generate-report-check').checked = true;
+        openView('tasks');
+        showToast('تم إرسال المهمة بنجاح');
+      });
+
+      document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        const fn = confirmCallback;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+      document.getElementById('detail-modal-close').addEventListener('click', closeDetailModal);
+      document.getElementById('detail-modal').addEventListener('click', (e) => { if (e.target.id === 'detail-modal') closeDetailModal(); });
+      document.getElementById('confirm-modal').addEventListener('click', (e) => { if (e.target.id === 'confirm-modal') closeConfirm(); });
+
+      // Accordion toggle wiring
+      document.querySelectorAll('.accordion-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.accordion-item');
+          if (!item) return;
+          const willOpen = !item.classList.contains('is-open');
+          document.querySelectorAll('.accordion-item').forEach((el) => el.classList.remove('is-open'));
+          if (willOpen) item.classList.add('is-open');
+          refreshIcons();
+        });
+      });
+
+      // Communication center wiring (منظومة المستقبل)
+      const FUTURE_API_URL = 'https://future-owner-api2.mohmedballa777.workers.dev';
+      const FUTURE_APP_ID = 'app-1798493881605';
+
+      document.getElementById('test-future-conn-btn').addEventListener('click', async () => {
+        const statusEl = document.getElementById('conn-live-status');
+        const badgeEl = document.getElementById('conn-badge');
+        statusEl.textContent = 'جارٍ الفحص...';
+        statusEl.className = 'font-bold text-sky-500';
+        try {
+          const res = await fetch(`${FUTURE_API_URL}/future-notify.js`, { method: 'GET', mode: 'cors' });
+          if (res.ok) {
+            statusEl.textContent = 'متصل بنجاح بمنظومة المستقبل';
+            statusEl.className = 'font-bold text-emerald-500';
+            badgeEl.textContent = 'متصل';
+            showToast('تم الاتصال بنجاح بمنظومة المستقبل');
+          } else {
+            statusEl.textContent = `استجابة الخادم: ${res.status}`;
+            statusEl.className = 'font-bold text-amber-500';
+          }
+        } catch (err) {
+          statusEl.textContent = 'مفعّل داخل الصفحة (بانتظار بيئة الاستضافة/GitHub)';
+          statusEl.className = 'font-bold text-amber-500';
+          showToast('تم تجهيز رابط الاتصال للعمل مباشرة على GitHub');
+        }
+      });
+
+      document.getElementById('copy-conn-info-btn').addEventListener('click', () => {
+        const text = `App ID: ${FUTURE_APP_ID} | API: ${FUTURE_API_URL}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('تم نسخ معرّف الاتصال')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+        showToast('تم نسخ معرّف الاتصال');
+      }
+
+      // Yamen 3 Cards & Chat wiring
+      function getGmChat() {
+        if (!Array.isArray(state.gmChat)) {
+          state.gmChat = [
+            { role: 'yamen', text: 'أهلاً بك! أنا يامن، قائد فريق وكلاء المستقبل. اكتب توجيهك هنا وسأوزعه فوراً على الوكيل المختص.', time: '12:55 م' }
+          ];
+        }
+        return state.gmChat;
+      }
+
+      function renderGmChat() {
+        const wrap = document.getElementById('gm-chat-messages');
+        if (!wrap) return;
+        const msgs = getGmChat();
+        wrap.innerHTML = msgs.map((m) => {
+          const isUser = m.role === 'user';
+          return `
+            <div class="flex ${isUser ? 'justify-start' : 'justify-end'}">
+              <div class="max-w-[85%] rounded-2xl px-3.5 py-2 ${isUser ? 'app-primary-btn' : 'app-surface border'}">
+                <p class="leading-relaxed">${escapeHtml(m.text)}</p>
+                <p class="mt-1 text-[10px] opacity-70">${escapeHtml(m.time)}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+        wrap.scrollTop = wrap.scrollHeight;
+      }
+
+      document.getElementById('gm-card-chat').addEventListener('click', () => {
+        document.getElementById('gm-summary-panel').classList.add('hidden');
+        document.getElementById('gm-chat-panel').classList.toggle('hidden');
+        renderGmChat();
+        refreshIcons();
+      });
+
+      document.getElementById('gm-card-tasks').addEventListener('click', () => {
+        openView('tasks');
+      });
+
+      document.getElementById('gm-card-summary').addEventListener('click', () => {
+        document.getElementById('gm-chat-panel').classList.add('hidden');
+        document.getElementById('gm-summary-panel').classList.toggle('hidden');
+        refreshIcons();
+      });
+
+      document.getElementById('gm-chat-clear-btn').addEventListener('click', () => {
+        state.gmChat = [{ role: 'yamen', text: 'تم مسح المحادثة. جاهز لتوجيهاتك الجديدة.', time: formatNowTime() }];
+        saveState();
+        renderGmChat();
+      });
+
+      document.getElementById('gm-chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('gm-chat-input');
+        const txt = input.value.trim();
+        if (!txt) return;
+        const msgs = getGmChat();
+        msgs.push({ role: 'user', text: txt, time: formatNowTime() });
+        let routedAgent = 'مهندس التطبيقات';
+        if (txt.includes('وثائق') || txt.includes('مستند') || txt.includes('doc')) routedAgent = 'خبير الوثائق والإدارة';
+        else if (txt.includes('بيانات') || txt.includes('تقرير') || txt.includes('excel')) routedAgent = 'محلل الأعمال والبيانات';
+        else if (txt.includes('فحص') || txt.includes('اختبار') || txt.includes('جودة')) routedAgent = 'مراقب الجودة والاختبار';
+        else if (txt.includes('ربط') || txt.includes('أتمتة') || txt.includes('تكامل')) routedAgent = 'مهندس الأتمتة';
+        msgs.push({
+          role: 'yamen',
+          text: `تم استلام توجيهك بنجاح. سأقوم بتنسيقه مع (${routedAgent}) ومتابعة التنفيذ وإضافته لسجل النشاط.`,
+          time: formatNowTime()
+        });
+        state.activity.unshift({ id: `a-${Date.now()}`, type: 'gm_directive', date: formatNowTimestamp(), message: `توجيه ليامن: ${txt}` });
+        state.unreadNotifs = (state.unreadNotifs || 0) + 1;
+        saveState();
+        input.value = '';
+        renderGmChat();
+        renderNotifications();
+      });
+
+      // Init
+      try {
+        history.replaceState({ view: 'home' }, '', '#home');
+      } catch (err) {}
+      applyTheme(currentThemeId);
+      renderAll();
+      renderGmChat();
+      const gmTasksSub = document.getElementById('gm-tasks-sub');
+      if (gmTasksSub) gmTasksSub.textContent = `${state.tasks.length} مهمة مسجلة`;
+
+      setInterval(() => {
+        state.lastUpdated = formatNowTime();
+        const el = document.getElementById('last-updated-text');
+        if (el) el.textContent = state.lastUpdated;
+      }, 30000);
+    })();
+  </script>
+  <script src="https://future-owner-api2.mohmedballa777.workers.dev/future-notify.js" data-app-id="app-1798493881605" data-api="https://future-owner-api2.mohmedballa777.workers.dev"></script>
+</body>
+</html>
