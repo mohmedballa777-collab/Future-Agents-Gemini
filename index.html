@@ -1972,6 +1972,13 @@ window.Room = (() => {
       searchLabel.innerHTML = '<input type="checkbox" /> البحث في Google';
       modelSelect.parentElement.after(searchLabel);
       const searchBox = searchLabel.querySelector('input');
+      const ecoLabel = document.createElement('label');
+      ecoLabel.className = 'flex items-center gap-2 text-sm font-bold';
+      ecoLabel.innerHTML = '<input type="checkbox" /> الوضع الموفر (طلب واحد لمهمة الفريق)';
+      searchLabel.after(ecoLabel);
+      const ecoBox = ecoLabel.querySelector('input');
+      ecoBox.checked = localStorage.getItem('agents_eco') !== '0';
+      ecoBox.onchange = () => localStorage.setItem('agents_eco', ecoBox.checked ? '1' : '0');
       searchBox.checked = localStorage.getItem('agents_search') === '1';
       searchBox.onchange = () => localStorage.setItem('agents_search', searchBox.checked ? '1' : '0');
       function setModels(list) {
@@ -2016,8 +2023,27 @@ window.Room = (() => {
         }
       }
 
+      async function runTeamEco(task) {
+        Room.working(BOSS);
+        let out;
+        try {
+          out = await runAgent(BOSS, `نفّذ المهمة كاجتماع فريق في رد واحد. اختر حتى 3 وكلاء، ليقدم كل منهم جزءه ويبني على من قبله، ثم ملاحظة مراقب الجودة، ثم خلاصة يامن بعد تطبيق الملاحظة. اكتب قبل كل متحدث سطراً بالشكل ### اسم الوكيل كما هو. كن مختصراً، والجداول بصيغة Markdown.\nالوكلاء:\n${teamNames().join('\n')}\nالمهمة:\n${task.slice(0, 6000)}`);
+        } finally {
+          Room.working('');
+        }
+        for (const part of out.split(/^###\s*/m).filter((p) => p.trim())) {
+          const [name, ...rest] = part.split('\n');
+          Room.working(name.trim());
+          Room.say(name.trim(), rest.join('\n').trim());
+          await new Promise((r) => setTimeout(r, 2000));
+        }
+        Room.working('');
+        return out.replace(/^###\s*(.+)$/gm, '【$1】');
+      }
+
       async function runTeam(task) {
         Room.open(teamNames());
+        if (ecoBox.checked) return runTeamEco(task);
         const brief = task.slice(0, 2000);
         const team = state.agents.filter((a) => !a.name.includes('يامن') && a.name !== QA);
         const plan = await speak(BOSS, `وزّع المهمة على 1 إلى 3 وكلاء بالترتيب. أجب بمصفوفة JSON فقط: [{"agent":"الاسم كما هو","task":"المطلوب"}].\nالوكلاء:\n${team.map((a) => `- ${a.name}: ${a.specialty}`).join('\n')}\nالمهمة:\n${brief}`);
