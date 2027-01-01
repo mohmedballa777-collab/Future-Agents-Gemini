@@ -853,6 +853,75 @@
     <p class="app-muted mt-0.5 text-[11px]">Future System · تحديث تلقائي كل 30 ثانية · آخر تحديث: <span id="last-updated-text">12:55 م</span></p>
   </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+window.Room = (() => {
+  let el, log, stage, renderer, scene, camera, people = {}, active = '';
+  function person(color) {
+    const g = new THREE.Group(), m = (c) => new THREE.MeshLambertMaterial({ color: c });
+    const add = (geo, c, x, y, z) => { const o = new THREE.Mesh(geo, m(c)); o.position.set(x, y, z); g.add(o); return o; };
+    add(new THREE.CylinderGeometry(0.28, 0.4, 0.9, 16), color, 0, 0.75, 0);
+    add(new THREE.SphereGeometry(0.3, 20, 16), 0xf1c7a1, 0, 1.5, 0);
+    [-0.1, 0.1].forEach((x) => add(new THREE.SphereGeometry(0.04, 8, 8), 0x111827, x, 1.55, 0.28));
+    g.userData.arms = [-0.42, 0.42].map((x) => add(new THREE.BoxGeometry(0.13, 0.6, 0.13), color, x, 0.85, 0));
+    add(new THREE.BoxGeometry(0.9, 0.08, 0.45), 0x8b5e3c, 0, 0.6, 0.55);
+    return g;
+  }
+  function init(names) {
+    el = document.createElement('div');
+    el.style.cssText = 'position:fixed;inset:0;z-index:100;background:#0f1b33;color:#fff;display:none;flex-direction:column';
+    el.innerHTML = '<div style="display:flex;justify-content:space-between;padding:12px;font-weight:800">غرفة الوكلاء<button type="button">إغلاق</button></div><div style="height:48%;position:relative;overflow:hidden"></div><div style="flex:1;overflow-y:auto;padding:12px;font-size:13px;white-space:pre-wrap"></div>';
+    document.body.appendChild(el);
+    el.querySelector('button').onclick = () => { el.style.display = 'none'; };
+    stage = el.children[1]; log = el.children[2];
+    if (!window.THREE) return;
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    stage.appendChild(renderer.domElement);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334466, 1.1));
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshLambertMaterial({ color: 0x1e3a5f }));
+    floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    const colors = [0xf59e0b, 0x3b82f6, 0x10b981, 0xf43f5e, 0x8b5cf6, 0x06b6d4, 0xec4899, 0x84cc16];
+    names.forEach((name, i) => {
+      const g = person(colors[i % 8]);
+      if (i) g.position.set(((i - 1) % 4 - 1.5) * 1.5, 0, i <= 4 ? -0.6 : 1.4);
+      else g.position.set(0, 0.3, -2.8);
+      const tag = document.createElement('div');
+      tag.style.cssText = 'position:absolute;transform:translate(-50%,-100%);font-size:9px;text-align:center;max-width:80px;background:#0008;border-radius:6px;padding:2px 4px';
+      stage.appendChild(tag);
+      scene.add(g);
+      people[name] = { g, tag, short: name.split('–').pop().trim() };
+    });
+    const frame = (t) => {
+      requestAnimationFrame(frame);
+      if (el.style.display === 'none') return;
+      const w = stage.clientWidth, h = stage.clientHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      const far = Math.max(1, 1.25 / camera.aspect);
+      camera.position.set(0, 4.5 * far, 7.5 * far); camera.lookAt(0, 0.5, 0); camera.updateProjectionMatrix();
+      Object.entries(people).forEach(([name, p]) => {
+        const on = name === active;
+        p.g.scale.setScalar(on ? 1.2 : 1);
+        p.g.userData.arms.forEach((a, i) => { a.rotation.x = on ? -0.8 + Math.sin(t / 120 + i * 3) * 0.6 : 0; });
+        const v = p.g.position.clone(); v.y += 2; v.project(camera);
+        p.tag.style.left = `${(v.x + 1) * w / 2}px`;
+        p.tag.style.top = `${(1 - v.y) * h / 2}px`;
+        p.tag.textContent = on ? `💬 ${p.short}` : p.short;
+        p.tag.style.background = on ? '#2563eb' : '#0008';
+      });
+      renderer.render(scene, camera);
+    };
+    requestAnimationFrame(frame);
+  }
+  return {
+    open(names) { if (!el) init(names); el.style.display = 'flex'; },
+    working(name) { active = name; },
+    say(name, text) { const d = document.createElement('p'); d.style.marginBottom = '10px'; d.textContent = `${name}:\n${text}`; log.appendChild(d); log.scrollTop = log.scrollHeight; },
+  };
+})();
+</script>
   <script>
     (function () {
       const STORAGE_KEY = 'future_ai_team_v2_state';
@@ -1907,24 +1976,44 @@
         return callWorker({ method: 'POST', body: JSON.stringify({ agent, task, model: modelSelect.value }) }).then((d) => d.text);
       }
 
+      const BOSS = 'المدير العام – يامن';
+      const QA = 'مراقب الجودة والاختبار';
+      const teamNames = () => [BOSS, ...state.agents.map((a) => a.name).filter((n) => !n.includes('يامن'))];
+
+      async function speak(name, prompt) {
+        Room.working(name);
+        try {
+          const out = await runAgent(name, prompt.slice(0, 7900));
+          Room.say(name, out);
+          return out;
+        } finally {
+          Room.working('');
+        }
+      }
+
       async function runTeam(task) {
-        const boss = 'المدير العام – يامن';
-        const team = state.agents.filter((a) => !a.name.includes('يامن'));
-        const plan = await runAgent(boss, `وزّع المهمة على 1 إلى 3 وكلاء من القائمة. أجب بمصفوفة JSON فقط بالشكل [{"agent":"الاسم كما هو","task":"المطلوب منه"}].\nالوكلاء:\n${team.map((a) => `- ${a.name}: ${a.specialty}`).join('\n')}\n\nالمهمة:\n${task.slice(0, 5000)}`);
+        Room.open(teamNames());
+        const brief = task.slice(0, 2000);
+        const team = state.agents.filter((a) => !a.name.includes('يامن') && a.name !== QA);
+        const plan = await speak(BOSS, `وزّع المهمة على 1 إلى 3 وكلاء بالترتيب. أجب بمصفوفة JSON فقط: [{"agent":"الاسم كما هو","task":"المطلوب"}].\nالوكلاء:\n${team.map((a) => `- ${a.name}: ${a.specialty}`).join('\n')}\nالمهمة:\n${brief}`);
         let steps = [];
         try { steps = JSON.parse(plan.match(/\[[\s\S]*\]/)[0]); } catch (err) {}
         steps = steps.filter((p) => p && p.task && team.some((a) => a.name === p.agent)).slice(0, 3);
-        if (!steps.length) return runAgent(boss, task);
+        if (!steps.length) return speak(BOSS, task);
+
         const results = [];
+        const shared = () => results.map((r) => `【${r.agent}】 ${r.out.slice(0, Math.floor(4200 / results.length))}`).join('\n\n');
         for (const step of steps) {
-          showToast(`${step.agent} يعمل...`);
-          const out = await runAgent(step.agent, `المهمة الأصلية:\n${task.slice(0, 3000)}\n\nالمطلوب منك:\n${String(step.task).slice(0, 1500)}`);
-          results.push(`【${step.agent}】\n${out}`);
+          const out = await speak(step.agent, `أنت في اجتماع فريق. خاطب زملاءك باختصار، وابنِ على شغلهم ونبّه على أي خطأ، ثم قدّم جزءك.\nالمهمة:\n${brief}\nالمطلوب منك:\n${String(step.task).slice(0, 800)}\nشغل زملائك:\n${shared() || 'أنت أول المتحدثين'}`);
+          results.push({ agent: step.agent, out });
         }
-        showToast('يامن يجمع النتائج...');
-        const limit = Math.floor(4500 / results.length);
-        const final = await runAgent(boss, `اكتب خلاصة نهائية موحدة للمهمة من ردود الفريق.\nالمهمة:\n${task.slice(0, 2500)}\n\nالردود:\n${results.map((r) => r.slice(0, limit)).join('\n\n')}`);
-        return `خلاصة يامن\n${final}\n\n———\nتفاصيل عمل الفريق\n\n${results.join('\n\n')}`;
+        const review = await speak(QA, `راجع عمل الفريق. اذكر أهم ملاحظة باختصار موجهة لصاحبها، أو اكتب "معتمد".\nالمهمة:\n${brief}\nالعمل:\n${shared()}`);
+        if (!review.trim().startsWith('معتمد')) {
+          const last = results[results.length - 1];
+          last.out = await speak(last.agent, `صحّح عملك وعمل الفريق حسب ملاحظة الجودة.\nالملاحظة:\n${review.slice(0, 1200)}\nعملك:\n${last.out.slice(0, 4000)}\nالمهمة:\n${brief}`);
+        }
+        const final = await speak(BOSS, `اكتب الخلاصة النهائية الموحدة.\nالمهمة:\n${brief}\nملاحظة الجودة:\n${review.slice(0, 600)}\nالعمل:\n${shared()}`);
+        return `خلاصة يامن\n${final}\n\n———\nتفاصيل عمل الفريق\n\n${results.map((r) => `【${r.agent}】\n${r.out}`).join('\n\n')}\n\nمراجعة الجودة\n${review}`;
       }
 
       async function callWorker(options) {
@@ -2135,6 +2224,13 @@
         renderGmChat();
         renderNotifications();
       });
+
+      const roomBtn = document.createElement('button');
+      roomBtn.type = 'button';
+      roomBtn.textContent = 'غرفة الوكلاء 3D';
+      roomBtn.className = 'app-primary-btn rounded-xl px-4 py-3 text-sm font-bold w-full';
+      roomBtn.onclick = () => Room.open(teamNames());
+      document.getElementById('new-task-form').prepend(roomBtn);
 
       // Init
       try {
