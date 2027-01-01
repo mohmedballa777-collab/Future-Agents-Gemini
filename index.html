@@ -2286,6 +2286,29 @@ window.Room = (() => {
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       };
 
+      // مسودات Gmail وGitHub: المستخدم يراجع ويرسل بنفسه
+      const shareText = () => document.getElementById('detail-modal-body').innerText.trim();
+      function openDraft(base, param, max) {
+        let text = shareText();
+        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+        if (encodeURIComponent(text.slice(0, max)).length > 6000) max = 600;
+        const cut = text.length > max;
+        if (cut) text = `${text.slice(0, max).toWellFormed?.() || text.slice(0, max)}\n...`;
+        window.open(`${base}&${param}=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        if (cut) showToast('النص طويل: تم نسخه كاملاً، الصقه في المسودة');
+      }
+      [
+        ['مسودة Gmail', 'https://mail.google.com/mail/?view=cm&fs=1&su=' + encodeURIComponent('تقرير من وكلاء المستقبل'), 'body'],
+        ['مسودة GitHub Issue', 'https://github.com/mohmedballa777-collab/Future-Agents-Gemini/issues/new?title=' + encodeURIComponent('مهمة من وكلاء المستقبل'), 'body']
+      ].forEach(([label, base, param]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.className = 'app-input rounded-xl px-4 py-2 text-xs font-bold mx-3 mb-2';
+        b.onclick = () => openDraft(base, param, 1500);
+        csvBtn.after(b);
+      });
+
       // Init
       try {
         history.replaceState({ view: 'home' }, '', '#home');
