@@ -1860,24 +1860,59 @@
         });
       });
 
-      document.getElementById('new-task-form').addEventListener('submit', (e) => {
+      // رابط Worker الوكلاء
+      const AGENTS_URL = 'https://future-agents.mohmedballa777.workers.dev';
+
+      async function runAgent(agent, task) {
+        let token = localStorage.getItem('agents_token');
+        if (!token) {
+          token = (prompt('أدخل رمز الدخول (APP_TOKEN)') || '').trim();
+          if (!token) throw new Error('لم يتم إدخال رمز الدخول');
+          localStorage.setItem('agents_token', token);
+        }
+        const res = await fetch(AGENTS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ agent, task })
+        });
+        if (res.status === 401) localStorage.removeItem('agents_token');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.status);
+        return data.text;
+      }
+
+      document.getElementById('new-task-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const form = e.target;
+        const btn = form.querySelector('[type="submit"]');
+        if (btn && btn.disabled) return;
         const title = document.getElementById('task-title-input').value.trim();
         const details = document.getElementById('task-details-input').value.trim();
         const agent = document.getElementById('task-agent-select').value;
         const makeReport = document.getElementById('task-generate-report-check').checked;
         if (!title || !details) return;
         const ts = formatNowTimestamp();
-        state.tasks.unshift({ id: `t-${Date.now()}`, title, status: 'completed', agent, date: ts, hasReport: makeReport, summary: details });
+        if (btn) btn.disabled = true;
+        showToast('جارٍ تنفيذ المهمة...');
+        let status = 'completed', summary;
+        try {
+          summary = await runAgent(agent, `${title}\n\n${details}`);
+        } catch (err) {
+          status = 'failed';
+          summary = `سبب الفشل: ${err.message}\n\nالمطلوب: ${details}`;
+        }
+        if (btn) btn.disabled = false;
+        state.tasks.unshift({ id: `t-${Date.now()}`, title, status, agent, date: ts, hasReport: makeReport, summary });
+        if (status === 'failed') state.activity.unshift({ id: `a-f${Date.now()}`, type: 'task_failed', date: ts, message: summary.split('\n')[0] });
         state.activity.unshift({ id: `a-${Date.now()}`, type: 'task_created', date: ts, message: `مهمة جديدة لـ (${agent}): ${title}` });
         state.unreadNotifs = (state.unreadNotifs || 0) + 1;
         state.lastUpdated = formatNowTime();
         saveState();
-        e.target.reset();
+        if (status === 'completed') form.reset();
         document.getElementById('task-agent-select').value = 'المدير العام – يامن';
         document.getElementById('task-generate-report-check').checked = true;
         openView('tasks');
-        showToast('تم إرسال المهمة بنجاح');
+        showToast(status === 'completed' ? 'اكتملت المهمة' : 'فشلت المهمة، راجع التفاصيل');
       });
 
       document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
@@ -1967,7 +2002,7 @@
           return `
             <div class="flex ${isUser ? 'justify-start' : 'justify-end'}">
               <div class="max-w-[85%] rounded-2xl px-3.5 py-2 ${isUser ? 'app-primary-btn' : 'app-surface border'}">
-                <p class="leading-relaxed">${escapeHtml(m.text)}</p>
+                <p class="leading-relaxed whitespace-pre-wrap">${escapeHtml(m.text)}</p>
                 <p class="mt-1 text-[10px] opacity-70">${escapeHtml(m.time)}</p>
               </div>
             </div>
@@ -2012,23 +2047,22 @@
         renderGmChat();
       });
 
-      document.getElementById('gm-chat-form').addEventListener('submit', (e) => {
+      document.getElementById('gm-chat-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = document.getElementById('gm-chat-input');
         const txt = input.value.trim();
         if (!txt) return;
         const msgs = getGmChat();
         msgs.push({ role: 'user', text: txt, time: formatNowTime() });
-        let routedAgent = 'مهندس التطبيقات';
-        if (txt.includes('وثائق') || txt.includes('مستند') || txt.includes('doc')) routedAgent = 'خبير الوثائق والإدارة';
-        else if (txt.includes('بيانات') || txt.includes('تقرير') || txt.includes('excel')) routedAgent = 'محلل الأعمال والبيانات';
-        else if (txt.includes('فحص') || txt.includes('اختبار') || txt.includes('جودة')) routedAgent = 'مراقب الجودة والاختبار';
-        else if (txt.includes('ربط') || txt.includes('أتمتة') || txt.includes('تكامل')) routedAgent = 'مهندس الأتمتة';
-        msgs.push({
-          role: 'yamen',
-          text: `تم استلام توجيهك بنجاح. سأقوم بتنسيقه مع (${routedAgent}) ومتابعة التنفيذ وإضافته لسجل النشاط.`,
-          time: formatNowTime()
-        });
+        input.value = '';
+        renderGmChat();
+        let answer;
+        try {
+          answer = await runAgent('المدير العام – يامن', txt);
+        } catch (err) {
+          answer = `تعذر الرد: ${err.message}`;
+        }
+        msgs.push({ role: 'yamen', text: answer, time: formatNowTime() });
         state.activity.unshift({ id: `a-${Date.now()}`, type: 'gm_directive', date: formatNowTimestamp(), message: `توجيه ليامن: ${txt}` });
         state.unreadNotifs = (state.unreadNotifs || 0) + 1;
         saveState();
