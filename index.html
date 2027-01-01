@@ -1413,7 +1413,7 @@
           </div>
           <div>
             <h4 class="app-muted text-xs font-bold mb-1.5">${isReport ? 'ملخص التقرير' : 'تفاصيل المهمة'}</h4>
-            <p class="app-surface-soft rounded-xl border p-4 text-sm leading-relaxed">${escapeHtml(task.summary || 'لا توجد تفاصيل إضافية.')}</p>
+            <p class="app-surface-soft rounded-xl border p-4 text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(task.summary || 'لا توجد تفاصيل إضافية.')}</p>
           </div>
         `;
         const footer = document.getElementById('detail-modal-footer');
@@ -1907,6 +1907,26 @@
         return callWorker({ method: 'POST', body: JSON.stringify({ agent, task, model: modelSelect.value }) }).then((d) => d.text);
       }
 
+      async function runTeam(task) {
+        const boss = 'المدير العام – يامن';
+        const team = state.agents.filter((a) => !a.name.includes('يامن'));
+        const plan = await runAgent(boss, `وزّع المهمة على 1 إلى 3 وكلاء من القائمة. أجب بمصفوفة JSON فقط بالشكل [{"agent":"الاسم كما هو","task":"المطلوب منه"}].\nالوكلاء:\n${team.map((a) => `- ${a.name}: ${a.specialty}`).join('\n')}\n\nالمهمة:\n${task.slice(0, 5000)}`);
+        let steps = [];
+        try { steps = JSON.parse(plan.match(/\[[\s\S]*\]/)[0]); } catch (err) {}
+        steps = steps.filter((p) => p && p.task && team.some((a) => a.name === p.agent)).slice(0, 3);
+        if (!steps.length) return runAgent(boss, task);
+        const results = [];
+        for (const step of steps) {
+          showToast(`${step.agent} يعمل...`);
+          const out = await runAgent(step.agent, `المهمة الأصلية:\n${task.slice(0, 3000)}\n\nالمطلوب منك:\n${String(step.task).slice(0, 1500)}`);
+          results.push(`【${step.agent}】\n${out}`);
+        }
+        showToast('يامن يجمع النتائج...');
+        const limit = Math.floor(4500 / results.length);
+        const final = await runAgent(boss, `اكتب خلاصة نهائية موحدة للمهمة من ردود الفريق.\nالمهمة:\n${task.slice(0, 2500)}\n\nالردود:\n${results.map((r) => r.slice(0, limit)).join('\n\n')}`);
+        return `خلاصة يامن\n${final}\n\n———\nتفاصيل عمل الفريق\n\n${results.join('\n\n')}`;
+      }
+
       async function callWorker(options) {
         let token = localStorage.getItem('agents_token');
         if (!token) {
@@ -1939,7 +1959,8 @@
         showToast('جارٍ تنفيذ المهمة...');
         let status = 'completed', summary;
         try {
-          summary = await runAgent(agent, `${title}\n\n${details}`);
+          const full = `${title}\n\n${details}`;
+          summary = agent.includes('يامن') ? await runTeam(full) : await runAgent(agent, full);
         } catch (err) {
           status = 'failed';
           summary = `سبب الفشل: ${err.message}\n\nالمطلوب: ${details}`;
@@ -2101,7 +2122,8 @@
         renderGmChat();
         let answer;
         try {
-          answer = await runAgent('المدير العام – يامن', txt);
+          const history = msgs.slice(-7, -1).map((m) => `${m.role === 'user' ? 'المستخدم' : 'يامن'}: ${String(m.text).slice(0, 700)}`).join('\n');
+          answer = await runAgent('المدير العام – يامن', `المحادثة السابقة:\n${history}\n\nالرسالة الجديدة:\n${txt.slice(0, 2500)}`);
         } catch (err) {
           answer = `تعذر الرد: ${err.message}`;
         }
