@@ -1967,6 +1967,13 @@ window.Room = (() => {
       const AGENTS_URL = 'https://future-agents.mohmedballa777.workers.dev';
 
       const modelSelect = document.getElementById('model-select');
+      const searchLabel = document.createElement('label');
+      searchLabel.className = 'flex items-center gap-2 text-sm font-bold';
+      searchLabel.innerHTML = '<input type="checkbox" /> البحث في Google';
+      modelSelect.parentElement.after(searchLabel);
+      const searchBox = searchLabel.querySelector('input');
+      searchBox.checked = localStorage.getItem('agents_search') === '1';
+      searchBox.onchange = () => localStorage.setItem('agents_search', searchBox.checked ? '1' : '0');
       function setModels(list) {
         const saved = localStorage.getItem('agents_model') || modelSelect.value;
         modelSelect.replaceChildren(...list.map((m) => new Option(m, m)));
@@ -1991,7 +1998,7 @@ window.Room = (() => {
       });
 
       function runAgent(agent, task) {
-        return callWorker({ method: 'POST', body: JSON.stringify({ agent, task, model: modelSelect.value }) }).then((d) => d.text);
+        return callWorker({ method: 'POST', body: JSON.stringify({ agent, task, model: modelSelect.value, search: searchBox.checked }) }).then((d) => d.text);
       }
 
       const BOSS = 'المدير العام – يامن';
@@ -2022,7 +2029,7 @@ window.Room = (() => {
         const results = [];
         const shared = () => results.map((r) => `【${r.agent}】 ${r.out.slice(0, Math.floor(4200 / results.length))}`).join('\n\n');
         for (const step of steps) {
-          const out = await speak(step.agent, `أنت في اجتماع فريق. خاطب زملاءك باختصار، وابنِ على شغلهم ونبّه على أي خطأ، ثم قدّم جزءك.\nالمهمة:\n${brief}\nالمطلوب منك:\n${String(step.task).slice(0, 800)}\nشغل زملائك:\n${shared() || 'أنت أول المتحدثين'}`);
+          const out = await speak(step.agent, `أنت في اجتماع فريق. خاطب زملاءك باختصار، وابنِ على شغلهم ونبّه على أي خطأ، ثم قدّم جزءك، وأي جدول اكتبه بصيغة Markdown.\nالمهمة:\n${brief}\nالمطلوب منك:\n${String(step.task).slice(0, 800)}\nشغل زملائك:\n${shared() || 'أنت أول المتحدثين'}`);
           results.push({ agent: step.agent, out });
         }
         const review = await speak(QA, `راجع عمل الفريق. اذكر أهم ملاحظة باختصار موجهة لصاحبها، أو اكتب "معتمد".\nالمهمة:\n${brief}\nالعمل:\n${shared()}`);
@@ -2030,7 +2037,7 @@ window.Room = (() => {
           const last = results[results.length - 1];
           last.out = await speak(last.agent, `صحّح عملك وعمل الفريق حسب ملاحظة الجودة.\nالملاحظة:\n${review.slice(0, 1200)}\nعملك:\n${last.out.slice(0, 4000)}\nالمهمة:\n${brief}`);
         }
-        const final = await speak(BOSS, `اكتب الخلاصة النهائية الموحدة.\nالمهمة:\n${brief}\nملاحظة الجودة:\n${review.slice(0, 600)}\nالعمل:\n${shared()}`);
+        const final = await speak(BOSS, `اكتب الخلاصة النهائية الموحدة، وأي جدول بصيغة Markdown.\nالمهمة:\n${brief}\nملاحظة الجودة:\n${review.slice(0, 600)}\nالعمل:\n${shared()}`);
         return `خلاصة يامن\n${final}\n\n———\nتفاصيل عمل الفريق\n\n${results.map((r) => `【${r.agent}】\n${r.out}`).join('\n\n')}\n\nمراجعة الجودة\n${review}`;
       }
 
@@ -2252,6 +2259,32 @@ window.Room = (() => {
 
       const kpiView = document.getElementById('view-kpi');
       document.getElementById('view-reports').append(...kpiView.children);
+
+      // أداة تنزيل الجداول
+      function tableToCsv(text) {
+        return String(text).split('\n')
+          .filter((l) => l.trim().startsWith('|') && !/^[|\s:-]+$/.test(l.trim()))
+          .map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => {
+            let v = c.trim().replace(/\*\*/g, '');
+            if (/^[=+\-@]/.test(v)) v = `'${v}`;
+            return `"${v.replace(/"/g, '""')}"`;
+          }).join(','))
+          .join('\r\n');
+      }
+      const csvBtn = document.createElement('button');
+      csvBtn.type = 'button';
+      csvBtn.textContent = 'تنزيل الجداول (Excel)';
+      csvBtn.className = 'app-primary-btn rounded-xl px-4 py-2 text-xs font-bold m-3';
+      document.getElementById('detail-modal-body').after(csvBtn);
+      csvBtn.onclick = () => {
+        const csv = tableToCsv(document.getElementById('detail-modal-body').innerText);
+        if (!csv) return showToast('لا يوجد جدول في هذه النتيجة');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'table.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
 
       // Init
       try {
